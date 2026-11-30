@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>무료 사주팔자 풀이 - 복도령의 사주카페</title>
+<meta name="description" content="생년월일과 태어난 시간으로 사주팔자를 정확하게 뽑고, 성격, 재물운, 직업, 연애, 건강, 올해 운세, 대운까지 복도령이 무료로 풀어 드려요.">
+<meta name="theme-color" content="#1C2142">
+<link rel="canonical" href="https://lotto-3uf.pages.dev/saju/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="복도령의 사주카페 - 무료 사주팔자 풀이">
+<meta property="og:description" content="생년월일시로 사주팔자를 뽑고 성격, 재물운, 연애, 올해 운세까지 복도령이 풀어 드려요.">
+<meta property="og:url" content="https://lotto-3uf.pages.dev/saju/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="saju.css">
+</head>
+<body>
+<header class="site-top">
+  <a class="brand" href="index.html"><span class="brand-seal" aria-hidden="true">福</span><span class="brand-name">복도령의 사주카페</span></a>
+  <nav class="site-nav" aria-label="메뉴">
+    <a href="index.html" aria-current="page">사주 풀이</a>
+    <a href="../index.html">로또 점지</a>
+    <a href="../round/index.html">회차별 당첨번호</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <img src="../assets/doryeong-fan.svg" alt="부채를 든 복도령" width="400" height="440">
+    <h1>복도령의 사주카페</h1>
+    <p class="lede">태어난 날과 시간을 알려 주시면, 복도령이 사주팔자 여덟 글자를 정확하게 뽑아 성격부터 재물운, 올해 운세까지 차근차근 풀어 드려요.</p>
+  </section>
+
+  <form class="card form" id="sajuForm" novalidate>
+    <h2>생년월일을 알려 주세요</h2>
+    <div class="field">
+      <label for="nameIn">이름 <span class="muted">(선택)</span></label>
+      <input class="input" id="nameIn" name="person" maxlength="12" autocomplete="off" placeholder="풀이에서 불러 드릴 이름">
+    </div>
+    <div class="field">
+      <span class="label" id="genderLabel">성별</span>
+      <div class="seg" role="radiogroup" aria-labelledby="genderLabel">
+        <label><input type="radio" name="gender" value="m"><span>남성</span></label>
+        <label><input type="radio" name="gender" value="f"><span>여성</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="calLabel">생년월일</span>
+      <div class="row">
+        <div class="seg" role="radiogroup" aria-labelledby="calLabel">
+          <label><input type="radio" name="calendar" value="solar" checked><span>양력</span></label>
+          <label><input type="radio" name="calendar" value="lunar"><span>음력</span></label>
+        </div>
+        <label class="check" id="leapWrap" hidden><input type="checkbox" id="leap"> 윤달이에요</label>
+      </div>
+      <div class="date-row">
+        <input class="input" id="year" type="number" inputmode="numeric" min="1920" max="2050" placeholder="태어난 해 (예: 1990)" aria-label="태어난 해">
+        <select class="select" id="month" aria-label="태어난 달"><option value="">월</option></select>
+        <select class="select" id="day" aria-label="태어난 날"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="time">태어난 시간</label>
+      <input class="input" id="time" type="time" step="60">
+      <label class="check"><input type="checkbox" id="noTime"> 태어난 시간을 몰라요</label>
+    </div>
+    <div class="field">
+      <label for="city">태어난 곳</label>
+      <select class="select" id="city"></select>
+      <span class="note">태어난 곳의 경도에 맞춰 시간을 보정해요. 서울은 시계보다 약 32분 이른 시각으로 계산해요.</span>
+    </div>
+    <details class="advanced">
+      <summary>더 자세한 설정</summary>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="yaJasi"> 밤 11시~12시 출생은 태어난 날 그대로 보기 (야자시)</label>
+        <span class="note">기본은 밤 11시부터 다음 날로 봐요. 학파에 따라 다르게 보기도 해요.</span>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="noCorrection"> 경도 보정 없이 시계 시간 그대로 보기</label>
+      </div>
+    </details>
+    <p class="error" id="formError" role="alert"></p>
+    <button class="btn primary" type="submit">복도령에게 사주 묻기</button>
+    <p class="note" style="margin-top:12px">입력한 정보는 서버로 보내지 않고, 이 기기의 브라우저 안에서만 계산해요.</p>
+  </form>
+
+  <section class="card learn" aria-labelledby="learnTitle">
+    <h2 id="learnTitle">사주팔자란 무엇인가요</h2>
+    <p>사주(四柱)는 태어난 해, 달, 날, 시간을 네 개의 기둥으로 세운 것이에요. 기둥마다 위에 천간 한 글자, 아래에 지지 한 글자가 있어 모두 여덟 글자가 되기 때문에 사주팔자(四柱八字)라고 불러요.</p>
+    <h3>천간과 지지</h3>
+    <p>천간은 갑, 을, 병, 정, 무, 기, 경, 신, 임, 계의 열 글자이고, 지지는 자, 축, 인, 묘, 진, 사, 오, 미, 신, 유, 술, 해의 열두 글자예요. 이 둘이 짝을 이뤄 60갑자가 되고, 해와 달과 날과 시간이 60갑자를 따라 돌아가요.</p>
+    <h3>오행</h3>
+    <p>모든 글자는 목(나무), 화(불), 토(흙), 금(쇠), 수(물)의 다섯 기운 중 하나에 속해요. 다섯 기운은 서로 살려 주기도 하고 눌러 주기도 하는데, 사주풀이는 이 기운들이 내 사주에서 어떻게 어우러지는지를 읽는 일이에요.</p>
+    <h3>일간과 십성</h3>
+    <p>태어난 날의 천간을 일간이라고 하고, 사주에서 나 자신을 뜻해요. 나머지 글자가 일간과 어떤 관계인지에 따라 비견, 겁재, 식신, 상관, 편재, 정재, 편관, 정관, 편인, 정인의 열 가지 십성으로 나누고, 이를 통해 성격, 재물, 직업, 인연을 풀어요.</p>
+    <h3>대운과 세운</h3>
+    <p>대운은 10년마다 바뀌는 운의 큰 흐름이고, 세운은 해마다 들어오는 운이에요. 타고난 사주에 어떤 운이 들어오느냐에 따라 같은 사주라도 시기마다 다른 일이 펼쳐져요.</p>
+    <h3>복도령은 이렇게 계산해요</h3>
+    <dl>
+      <dt>절기를 분 단위로</dt>
+      <dd>사주의 해와 달은 음력 1일이 아니라 입춘 같은 절기를 기준으로 바뀌어요. 복도령은 1900년부터 2100년까지의 절기 시각을 분 단위로 계산해 경계에 태어난 분도 정확하게 뽑아요.</dd>
+      <dt>태어난 곳의 경도 보정</dt>
+      <dd>한국의 시계는 동경 135도를 기준으로 하지만, 서울의 실제 해의 시간은 약 32분 늦어요. 태어난 곳에 맞춰 시간을 보정해 시주를 정확하게 정해요.</dd>
+      <dt>옛 서머타임과 표준시</dt>
+      <dd>1948~1960년, 1987~1988년의 서머타임과 1954~1961년의 표준시 변경까지 반영해요.</dd>
+    </dl>
+    <p class="note" style="margin-top:14px">사주풀이는 자평명리의 이론을 바탕으로 한 참고용 해석이에요. 중요한 결정은 스스로의 판단과 전문가의 조언을 함께 들어 주세요.</p>
+  </section>
+</main>
+
+<footer>
+  <nav class="foot-links" aria-label="사이트 정보">
+    <a href="../about.html">사이트 소개</a>
+    <a href="../privacy.html">개인정보처리방침</a>
+    <a href="../contact.html">문의</a>
+  </nav>
+  <p>사주풀이는 재미와 참고를 위한 것이며, 미래를 보장하지 않아요.</p>
+</footer>
+
+<noscript><p style="text-align:center">사주를 계산하려면 자바스크립트를 켜 주세요.</p></noscript>
+<script src="terms.js" defer></script>
+<script src="engine.js" defer></script>
+<script src="texts.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
