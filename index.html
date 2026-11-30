@@ -6,6 +6,11 @@
 <title>로또 번호 추첨기 | 6개 번호 무작위 뽑기</title>
 <meta name="description" content="1부터 45까지 숫자 중 6개를 무작위로 뽑는 로또 번호 추첨기. 유리 추첨기 안에서 섞인 공이 하나씩 굴러 나와요.">
 <meta name="theme-color" content="#B3123A">
+<link rel="canonical" href="https://lotto-3uf.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="로또 번호 추첨기 | 6개 번호 무작위 뽑기">
+<meta property="og:description" content="1부터 45까지 숫자 중 6개를 무작위로 뽑는 로또 번호 추첨기와 번호별 당첨 통계.">
+<meta property="og:url" content="https://lotto-3uf.pages.dev/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
@@ -32,6 +37,8 @@
     background: var(--paper);
     color: var(--text);
     font: 400 16px/1.6 "IBM Plex Sans KR", system-ui, sans-serif;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
   button { font: inherit; }
   :focus-visible { outline: 3px solid #1D4AA0; outline-offset: 3px; }
@@ -295,6 +302,8 @@
   .latest-balls .ball { position: static; width: var(--row); height: var(--row); }
   .latest-balls .ball span { font-size: calc(var(--row) * .4); }
   .latest-balls .plus { color: var(--muted); font-weight: 600; padding: 0 2px; }
+  .latest-links { display: flex; flex-wrap: wrap; gap: 4px 16px; width: 100%; font-weight: 600; font-size: .9375rem; }
+  .latest-links a { color: var(--ink); }
 
   .filters {
     display: flex;
@@ -886,7 +895,13 @@
     const sr = document.createElement('span');
     sr.className = 'sr-only';
     sr.textContent = `당첨번호 ${d.slice(2, 8).join(', ')}, 보너스 번호 ${d[8]}`;
-    box.replaceChildren(h, balls, sr);
+    const links = document.createElement('div');
+    links.className = 'latest-links';
+    links.append(
+      Object.assign(document.createElement('a'), { href: `round/${d[0]}.html`, textContent: `${d[0]}회 당첨금과 번호 분석 보기` }),
+      Object.assign(document.createElement('a'), { href: 'round/index.html', textContent: '회차별 당첨번호 전체 보기' })
+    );
+    box.replaceChildren(h, balls, sr, links);
   }
 
   function computeStats() {

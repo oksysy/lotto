@@ -7,6 +7,7 @@ const path = require('path');
 
 const API = 'https://www.dhlottery.co.kr/lt645/selectPstLt645Info.do';
 const FILE = path.join(__dirname, 'lotto-data.js');
+const FIELDS = 19; // 회차, 추첨일, 번호 6개, 보너스, 1~5등 (당첨자 수, 1인당 당첨금)
 
 function loadDraws() {
   if (!fs.existsSync(FILE)) return [];
@@ -20,7 +21,7 @@ function saveDraws(draws) {
   const lines = draws.map((d) => '    ' + JSON.stringify(d)).join(',\n');
   const text =
     '// 자동으로 만들어지는 파일이에요. 직접 고치지 말고 node update-data.js 로 업데이트하세요.\n' +
-    '// 형식: [회차, "추첨일", 번호1, 번호2, 번호3, 번호4, 번호5, 번호6, 보너스]\n' +
+    '// 형식: [회차, "추첨일", 번호1~6, 보너스, 1등 당첨자 수, 1등 1인당 당첨금, 2등 당첨자 수, 2등 당첨금, ... 5등 당첨금]\n' +
     'window.LOTTO_DATA = {\n' +
     `  "updated": "${today}",\n` +
     '  "draws": [\n' + lines + '\n  ]\n};\n';
@@ -55,11 +56,19 @@ function toDraw(item) {
   const all = [...nums, bonus];
   const valid = all.every((n) => Number.isInteger(n) && n >= 1 && n <= 45) && new Set(all).size === 7;
   if (!valid) throw new Error(`${item.ltEpsd}회 데이터가 이상해요: ${all.join(', ')}`);
-  return [Number(item.ltEpsd), String(item.ltRflYmd), ...nums.sort((a, b) => a - b), bonus];
+  const prizes = [];
+  for (let rank = 1; rank <= 5; rank++) {
+    prizes.push(Number(item[`rnk${rank}WnNope`]) || 0, Number(item[`rnk${rank}WnAmt`]) || 0);
+  }
+  return [Number(item.ltEpsd), String(item.ltRflYmd), ...nums.sort((a, b) => a - b), bonus, ...prizes];
 }
 
 (async () => {
-  const draws = loadDraws();
+  let draws = loadDraws();
+  if (draws.some((d) => d.length < FIELDS)) {
+    console.log('당첨금 정보를 넣기 위해 전체 회차를 다시 받아요.');
+    draws = [];
+  }
   const last = draws.length ? draws[draws.length - 1][0] : 0;
   console.log(`저장된 마지막 회차: ${last || '없음'}`);
 

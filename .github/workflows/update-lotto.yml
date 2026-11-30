@@ -20,14 +20,15 @@ jobs:
         with:
           node-version: 22
       - run: node update-data.js
+      - run: node build.js
       - name: 바뀐 내용이 있으면 저장
         run: |
-          if git diff --quiet lotto-data.js; then
+          if [ -z "$(git status --porcelain)" ]; then
             echo "새 회차 없음"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lotto-data.js
+          git add -A
           git commit -m "로또 당첨번호 업데이트"
           git push
