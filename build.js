@@ -69,6 +69,7 @@ function head({ title, description, url, base = '../', robots = '' }) {
 <meta name="theme-color" content="#1C2142">${robots ? `\n<meta name="robots" content="${robots}">` : ''}
 ${FONTS}
 <link rel="stylesheet" href="${base}assets/round.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3987267142406158" crossorigin="anonymous"></script>
 </head>
 <body>
 <header class="top">
