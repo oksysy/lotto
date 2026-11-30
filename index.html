@@ -279,7 +279,7 @@
     padding-bottom: 12px;
     border-bottom: 2px solid var(--ink);
   }
-  .slip h2, .stats h2, .promo h2 {
+  .slip h2, .stats h2 {
     margin: 0;
     font-family: "Song Myung", serif;
     font-weight: 400;
@@ -400,20 +400,10 @@
   .tip strong { display: block; font-size: 1.125rem; }
   .tip span { color: var(--muted); }
 
-  /* 사주카페 안내 */
-  .promo {
-    grid-column: 1 / -1;
-    display: grid;
-    gap: 6px;
-    padding: 22px 20px;
-    border: 1.5px solid var(--night-line);
-    border-radius: 6px;
-    background: var(--night-2);
-  }
-  .promo h2 { font-size: 1.6rem; color: var(--moon-soft); }
-  .promo p { margin: 0; color: var(--on-night-muted); max-width: 40em; }
-
   footer { padding: 8px 20px 32px; text-align: center; font-size: .875rem; color: var(--on-night-muted); }
+  .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 8px 0 12px; font-weight: 600; }
+  .foot-links a { color: var(--on-night); text-decoration: none; }
+  .foot-links a:hover { text-decoration: underline; }
   footer p { margin: 4px auto; max-width: 36em; }
 
   .toast {
@@ -616,14 +606,15 @@
     <p class="stats-note">과거에 많이 나온 번호라고 다음에 더 잘 나오는 건 아니에요. 매 회차 모든 번호가 뽑힐 확률은 같아요.</p>
   </section>
 
-  <section class="promo" aria-labelledby="promoTitle">
-    <h2 id="promoTitle">복도령의 사주카페가 곧 문을 열어요</h2>
-    <p>생년월일과 태어난 시간으로 타고난 성향과 올해의 재물운을 풀어 드릴 예정이에요.</p>
-  </section>
 </div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
 <footer>
+  <nav class="foot-links" aria-label="사이트 정보">
+    <a href="about.html">사이트 소개</a>
+    <a href="privacy.html">개인정보처리방침</a>
+    <a href="contact.html">문의</a>
+  </nav>
   <p>번호는 매번 무작위로 뽑으며 당첨을 보장하지 않아요. 재미로만 즐겨 주세요.</p>
   <p>로또는 만 19세 이상만 구매할 수 있어요.</p>
 </footer>

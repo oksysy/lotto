@@ -208,7 +208,18 @@ td small { display: block; color: var(--muted); font-size: .8125rem; white-space
   .list-balls .ball span { font-size: 9px; }
 }
 
+/* 소개, 개인정보처리방침, 문의 */
+.doc h2 { margin-top: 32px; font-size: 1.3rem; }
+.doc p, .doc ul { max-width: 42em; }
+.doc ul { padding-left: 1.2em; }
+.doc li { margin: 6px 0; }
+.doc a { color: var(--ink); }
+.contact-mail { font-size: 1.25rem; font-weight: 600; }
+
 footer { padding: 8px 20px 32px; text-align: center; font-size: .875rem; color: var(--muted); }
+.foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 8px 0 12px; font-weight: 600; }
+.foot-links a { color: var(--text); text-decoration: none; }
+.foot-links a:hover { text-decoration: underline; }
 footer p { margin: 4px auto; max-width: 40em; }
 
 .sr-only {

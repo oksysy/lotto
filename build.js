@@ -47,8 +47,13 @@ const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">`;
 const SITE_NAME = '복도령의 사주카페';
+// 사이트에 공개되는 연락용 이메일 (소개, 개인정보처리방침, 문의 페이지에 들어가요)
+const CONTACT_EMAIL = 'bokdoryeong@gmail.com';
+// 개인정보처리방침 시행일
+const PRIVACY_DATE = '2026년 12월 1일';
 
-function head({ title, description, url }) {
+// base: 이 페이지에서 사이트 맨 위 폴더까지의 경로 (회차별 페이지는 '../', 맨 위 폴더의 페이지는 '')
+function head({ title, description, url, base = '../', robots = '' }) {
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -61,24 +66,32 @@ function head({ title, description, url }) {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${url}">
-<meta name="theme-color" content="#1C2142">
+<meta name="theme-color" content="#1C2142">${robots ? `\n<meta name="robots" content="${robots}">` : ''}
 ${FONTS}
-<link rel="stylesheet" href="../assets/round.css">
+<link rel="stylesheet" href="${base}assets/round.css">
 </head>
 <body>
 <header class="top">
-  <a class="home" href="../index.html"><span class="seal" aria-hidden="true">福</span>${SITE_NAME}</a>
-  <nav><a href="../index.html">로또 점지</a><a href="index.html">회차별 당첨번호</a></nav>
+  <a class="home" href="${base}index.html"><span class="seal" aria-hidden="true">福</span>${SITE_NAME}</a>
+  <nav><a href="${base}index.html">로또 점지</a><a href="${base}round/index.html">회차별 당첨번호</a></nav>
 </header>`;
 }
 
-const FOOT = `<footer>
+function foot(base = '../') {
+  return `<footer>
+  <nav class="foot-links" aria-label="사이트 정보">
+    <a href="${base}about.html">사이트 소개</a>
+    <a href="${base}privacy.html">개인정보처리방침</a>
+    <a href="${base}contact.html">문의</a>
+  </nav>
   <p>당첨번호와 당첨금 정보는 동행복권 발표 자료를 바탕으로 해요. 정확한 내용은 동행복권 공식 사이트에서 확인하세요.</p>
   <p>로또는 만 19세 이상만 구매할 수 있어요.</p>
 </footer>
 </body>
 </html>
 `;
+}
+const FOOT = foot('../');
 
 /* ---------- 회차별 페이지 ---------- */
 function roundPage(d, cumulative) {
@@ -199,6 +212,110 @@ ${rows}
 ${FOOT}`;
 }
 
+/* ---------- 사이트 소개, 개인정보처리방침, 문의 ---------- */
+const mail = () => `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
+
+function docPage({ slug, title, description, body }) {
+  return `${head({ title: `${title} | ${SITE_NAME}`, description, url: `${SITE_URL}/${slug}`, base: '' })}
+<main class="wrap doc">
+  <h1>${title}</h1>
+${body}
+</main>
+${foot('')}`;
+}
+
+const DOCS = [
+  {
+    slug: 'about',
+    title: '사이트 소개',
+    description: `${SITE_NAME}는 복도령이 점지해 주는 로또 번호와 로또 당첨번호 통계를 제공하는 사이트예요.`,
+    body: `
+  <p class="intro">${SITE_NAME}는 조선의 젊은 선비 복도령이 산통을 흔들어 로또 번호를 점지해 주는 재미있는 번호 추첨 사이트예요. 1회부터 최신 회차까지의 당첨번호와 통계도 함께 볼 수 있어요.</p>
+
+  <h2>제공하는 것</h2>
+  <ul>
+    <li><strong>로또 번호 점지</strong>: 1부터 45까지 숫자 중 6개를 무작위로 뽑아 드려요. 한 번에 5게임을 받을 수도 있어요.</li>
+    <li><strong>번호별 당첨 통계</strong>: 각 번호가 지금까지 당첨번호로 몇 번 나왔는지 기간별로 볼 수 있어요.</li>
+    <li><strong>회차별 당첨번호</strong>: 모든 회차의 당첨번호, 등수별 당첨금, 번호 분석을 볼 수 있어요.</li>
+  </ul>
+
+  <h2>번호는 어떻게 뽑나요</h2>
+  <p>번호는 브라우저에 들어 있는 암호용 난수 생성기로 뽑아요. 특정 번호가 더 잘 나오도록 조작하지 않으며, 매번 모든 번호가 뽑힐 확률은 같아요. 복도령의 연출은 재미를 위한 것이고, 당첨을 보장하거나 확률을 높여 주지 않아요.</p>
+
+  <h2>당첨번호 정보의 출처</h2>
+  <p>당첨번호와 당첨금 정보는 동행복권이 발표한 자료를 바탕으로 해요. 매주 토요일 추첨이 끝나면 자동으로 새 회차가 더해져요. 드물게 반영이 늦거나 오류가 있을 수 있으니, 정확한 내용은 동행복권 공식 사이트에서 확인해 주세요.</p>
+
+  <h2>운영자</h2>
+  <p>${SITE_NAME}는 개인이 운영해요. 오류 제보나 문의는 ${mail()}로 보내 주세요.</p>
+  <p class="note">로또는 만 19세 이상만 구매할 수 있어요. 무리한 구매는 삼가 주세요.</p>`,
+  },
+  {
+    slug: 'privacy',
+    title: '개인정보처리방침',
+    description: `${SITE_NAME}의 개인정보처리방침이에요. 쿠키와 광고, 방문 통계에 대한 안내를 담고 있어요.`,
+    body: `
+  <p class="intro">${SITE_NAME}(이하 "사이트")는 이용자의 개인정보를 소중히 여기며, 「개인정보 보호법」 등 관련 법령을 지켜요. 이 방침은 사이트가 어떤 정보를 어떻게 다루는지 알려 드려요.</p>
+
+  <h2>1. 수집하는 개인정보</h2>
+  <p>사이트는 회원가입 없이 이용할 수 있으며, 이름, 연락처, 이메일 같은 개인정보를 직접 수집하거나 서버에 저장하지 않아요.</p>
+
+  <h2>2. 이용자의 기기에 저장되는 정보</h2>
+  <p>"내 번호"에 보이는 최근 5게임의 번호는 이용자의 브라우저 저장공간(로컬 스토리지)에만 저장돼요. 이 정보는 사이트 서버로 전송되지 않으며, "지우기" 버튼을 누르거나 브라우저의 사이트 데이터를 삭제하면 지워져요.</p>
+
+  <h2>3. 쿠키와 광고</h2>
+  <p>사이트는 Google 애드센스 등 제3자 광고 서비스를 이용할 수 있어요. Google을 포함한 제3자 광고 업체는 쿠키를 사용해 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 보여 줄 수 있어요.</p>
+  <ul>
+    <li>Google은 광고 쿠키를 사용해 이용자의 방문 기록에 맞는 광고를 제공해요.</li>
+    <li>이용자는 <a href="https://adssettings.google.com" rel="noopener">Google 광고 설정</a>에서 맞춤 광고를 끌 수 있어요.</li>
+    <li>Google이 정보를 사용하는 방법은 <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">Google 파트너 사이트 정보 사용 안내</a>에서 확인할 수 있어요.</li>
+    <li>브라우저 설정에서 쿠키 저장을 거부할 수 있어요. 다만 일부 기능이 제대로 동작하지 않을 수 있어요.</li>
+  </ul>
+
+  <h2>4. 방문 통계</h2>
+  <p>사이트는 서비스 개선을 위해 Cloudflare가 제공하는 방문 통계 도구를 사용할 수 있어요. 이 도구는 쿠키를 사용하지 않으며, 방문 수와 많이 본 페이지 같은 전체 통계만 보여 주고 개인을 식별하지 않아요.</p>
+
+  <h2>5. 외부 서비스</h2>
+  <p>사이트를 제공하기 위해 아래 외부 서비스를 이용해요. 사이트에 접속하면 이용자의 IP 주소, 브라우저 종류 같은 기술 정보가 각 서비스에 전달될 수 있어요.</p>
+  <ul>
+    <li>Cloudflare: 사이트 호스팅과 보안</li>
+    <li>Google Fonts: 글꼴 제공</li>
+    <li>Google 애드센스: 광고 제공</li>
+  </ul>
+
+  <h2>6. 개인정보의 제3자 제공</h2>
+  <p>사이트는 이용자의 개인정보를 직접 수집하지 않으므로 제3자에게 제공하지 않아요. 위 외부 서비스가 처리하는 정보는 각 서비스의 개인정보처리방침을 따라요.</p>
+
+  <h2>7. 개인정보 보호책임자</h2>
+  <p>개인정보와 관련한 문의는 아래로 연락해 주세요.</p>
+  <ul>
+    <li>책임자: ${SITE_NAME} 운영자</li>
+    <li>이메일: ${mail()}</li>
+  </ul>
+
+  <h2>8. 방침의 변경</h2>
+  <p>이 방침이 바뀌면 이 페이지를 통해 알려 드려요.</p>
+  <p class="note">시행일: ${PRIVACY_DATE}</p>`,
+  },
+  {
+    slug: 'contact',
+    title: '문의',
+    description: `${SITE_NAME}에 오류 제보, 데이터 정정, 제휴 문의를 보내는 방법이에요.`,
+    body: `
+  <p class="intro">사이트를 이용하다 궁금한 점이나 불편한 점이 있으면 이메일로 알려 주세요.</p>
+
+  <h2>이메일</h2>
+  <p class="contact-mail">${mail()}</p>
+
+  <h2>이런 내용을 보내 주세요</h2>
+  <ul>
+    <li>당첨번호나 당첨금 정보가 틀렸을 때 (회차를 함께 적어 주세요)</li>
+    <li>화면이 깨지거나 기능이 동작하지 않을 때 (사용하는 기기와 브라우저를 함께 적어 주세요)</li>
+    <li>제휴나 광고 관련 문의</li>
+  </ul>
+  <p>보내 주신 메일은 확인하는 대로 답장드려요.</p>`,
+  },
+];
+
 /* ---------- 만들기 ---------- */
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -210,11 +327,18 @@ for (const d of draws) {
 }
 fs.writeFileSync(path.join(OUT, 'index.html'), listPage(), 'utf8');
 
+if (CONTACT_EMAIL) {
+  for (const doc of DOCS) fs.writeFileSync(path.join(ROOT, `${doc.slug}.html`), docPage(doc), 'utf8');
+} else {
+  console.warn('CONTACT_EMAIL 이 비어 있어서 사이트 소개, 개인정보처리방침, 문의 페이지를 만들지 않았어요.');
+}
+
 // 검색엔진용 사이트맵 (날짜는 최신 회차 기준이라 새 회차가 없으면 파일이 바뀌지 않아요)
 const lastmod = isoDate(latest[1]);
 const urls = [
   `  <url><loc>${SITE_URL}/</loc><lastmod>${lastmod}</lastmod></url>`,
   `  <url><loc>${SITE_URL}/round/</loc><lastmod>${lastmod}</lastmod></url>`,
+  ...(CONTACT_EMAIL ? DOCS.map((doc) => `  <url><loc>${SITE_URL}/${doc.slug}</loc></url>`) : []),
   ...draws.map((d) => `  <url><loc>${SITE_URL}/round/${d[0]}</loc><lastmod>${isoDate(d[0] === latest[0] ? d[1] : draws[d[0]][1])}</lastmod></url>`),
 ];
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
