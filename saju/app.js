@@ -7,6 +7,11 @@
   const T = window.SajuTexts;
   const $ = (s, el = document) => el.querySelector(s);
   const THIS_YEAR = new Date().getFullYear();
+  // 이 스크립트가 있는 saju 폴더와 사이트 맨 위 폴더의 주소. 사주 첫 화면(맨 위)과 saju 폴더 어디서든 링크가 맞게 해요.
+  const SAJU = (document.currentScript && document.currentScript.src.replace(/[^/]*$/, '')) || '';
+  const ROOT = SAJU ? new URL('../', SAJU).href : '../';
+  const HOME = `${ROOT}index.html`;
+  const LOTTO = `${ROOT}lotto/index.html`;
 
   const TOPICS = [
     { id: 'personality', title: '성격과 기질' },
@@ -282,7 +287,7 @@
       const r = calc(v);
       if (r.error) { err.textContent = r.error; return; }
       err.textContent = '';
-      location.href = `result.html${toHash(v)}`;
+      location.href = `${SAJU}result.html${toHash(v)}`;
     });
   }
 
@@ -291,7 +296,7 @@
     root.replaceChildren(el('div', { class: 'card' },
       el('h2', {}, '사주 정보를 찾을 수 없어요'),
       para('주소가 잘못되었거나 정보가 빠졌어요. 생년월일을 다시 입력해 주세요.'),
-      el('a', { class: 'btn dark', href: 'index.html' }, '생년월일 입력하기')));
+      el('a', { class: 'btn dark', href: HOME }, '생년월일 입력하기')));
   }
 
   function initResult() {
@@ -336,7 +341,7 @@
       el('h3', {}, '나에게 힘이 되는 기운'),
       luckyBox(s),
       para(`${who(v)}에게는 ${elWith(s.yongsin, '이', '가')} 반가운 기운이에요. ${T.elements[s.yongsin].habit}처럼 이 기운을 가까이하면 일이 한결 수월하게 풀려요.`),
-      el('p', {}, el('a', { class: 'link-arrowless', href: '../index.html' }, `행운의 숫자 ${T.elements[s.yongsin].numbers.join(', ')}와 함께 복도령에게 로또 번호 점지받기`))));
+      el('p', {}, el('a', { class: 'link-arrowless', href: LOTTO }, `행운의 숫자 ${T.elements[s.yongsin].numbers.join(', ')}와 함께 복도령에게 로또 번호 점지받기`))));
 
     if (s.sinsal.length) {
       parts.push(el('section', { class: 'card', 'aria-labelledby': 'ssTitle' },
@@ -354,7 +359,7 @@
         el('li', {}, el('a', { href: `gunghap.html${toHash(v, 'a')}` }, el('b', {}, '궁합 보기'), el('span', {}, '마음에 둔 사람과 나의 인연을 점수로 봐요')))));
 
     parts.push(el('div', { class: 'actions' },
-      el('a', { class: 'btn', href: `index.html${toHash(v)}` }, '입력 정보 고치기'),
+      el('a', { class: 'btn', href: `${HOME}${toHash(v)}` }, '입력 정보 고치기'),
       Object.assign(el('button', { class: 'btn', type: 'button' }, '이 결과 링크 복사'), { onclick: () => copyLink() })));
 
     root.replaceChildren(...parts);
@@ -897,7 +902,7 @@
           el('div', {}, el('dt', {}, '행운의 색'), el('dd', {}, L.color)),
           el('div', {}, el('dt', {}, '행운의 숫자'), el('dd', {}, L.nums.join(', '))),
           el('div', {}, el('dt', {}, '행운의 방향'), el('dd', {}, L.direction))),
-        el('p', {}, el('a', { class: 'link-arrowless', href: '../index.html' }, '행운의 숫자를 품고 복도령에게 로또 번호 점지받기'))),
+        el('p', {}, el('a', { class: 'link-arrowless', href: LOTTO }, '행운의 숫자를 품고 복도령에게 로또 번호 점지받기'))),
       el('section', { class: 'card' }, el('h2', {}, '복도령의 한마디'), el('p', { class: 'say serif saying' }, L.saying)),
       el('section', { class: 'card' },
         el('h2', {}, `내일 미리 보기 (${tomorrow.month}월 ${tomorrow.day}일)`),

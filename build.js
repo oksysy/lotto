@@ -1,4 +1,4 @@
-﻿// 회차별 당첨번호 페이지 만들기
+// 회차별 당첨번호 페이지 만들기
 // 실행: node build.js
 // lotto-data.js 를 읽어서 round 폴더(회차별 페이지, 전체 목록)와 sitemap.xml, robots.txt 를 만들어요.
 
@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 // 도메인을 사면 이 주소만 바꾸면 돼요.
-const SITE_URL = 'https://lotto-3uf.pages.dev';
+const SITE_URL = 'https://bokdoryeong.com';
 
 const ROOT = __dirname;
 const OUT = path.join(ROOT, 'round');
@@ -73,7 +73,7 @@ ${FONTS}
 <body>
 <header class="top">
   <a class="home" href="${base}index.html"><span class="seal" aria-hidden="true">福</span>${SITE_NAME}</a>
-  <nav><a href="${base}saju/index.html">사주 풀이</a><a href="${base}saju/today.html">오늘의 운세</a><a href="${base}index.html">로또 점지</a><a href="${base}round/index.html">회차별 당첨번호</a></nav>
+  <nav><a href="${base}index.html">사주 풀이</a><a href="${base}saju/today.html">오늘의 운세</a><a href="${base}lotto/index.html">로또 점지</a><a href="${base}round/index.html">회차별 당첨번호</a></nav>
 </header>`;
 }
 
@@ -160,7 +160,7 @@ function roundPage(d, cumulative) {
   </ul>
   <p class="note">보너스 번호는 빼고 셌어요. 과거에 많이 나온 번호라고 다음에 더 잘 나오는 건 아니에요.</p>
 
-  <a class="cta" href="../index.html">복도령에게 내 번호 점지받기</a>
+  <a class="cta" href="../lotto/index.html">복도령에게 내 번호 점지받기</a>
 
   <nav class="pager" aria-label="회차 이동">${prev}${next}</nav>
 </main>
@@ -345,7 +345,7 @@ if (CONTACT_EMAIL) {
 const lastmod = isoDate(latest[1]);
 const urls = [
   `  <url><loc>${SITE_URL}/</loc><lastmod>${lastmod}</lastmod></url>`,
-  `  <url><loc>${SITE_URL}/saju/</loc></url>`,
+  `  <url><loc>${SITE_URL}/lotto/</loc><lastmod>${lastmod}</lastmod></url>`,
   `  <url><loc>${SITE_URL}/saju/gunghap</loc></url>`,
   `  <url><loc>${SITE_URL}/saju/today</loc></url>`,
   `  <url><loc>${SITE_URL}/round/</loc><lastmod>${lastmod}</lastmod></url>`,

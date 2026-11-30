@@ -1,0 +1,18 @@
+// 옛 주소(lotto-3uf.pages.dev)와 www 주소로 들어오면 bokdoryeong.com 으로 보내요.
+// 예전 첫 화면(로또)은 /lotto/ 로, 예전 사주 첫 화면(/saju/)은 새 첫 화면(/)으로 보내요.
+const DOMAIN = 'bokdoryeong.com';
+
+export async function onRequest(context) {
+  const url = new URL(context.request.url);
+  const host = url.hostname;
+  const fromPagesDev = host === 'lotto-3uf.pages.dev';
+  if (fromPagesDev || host === `www.${DOMAIN}`) {
+    let path = url.pathname;
+    if (fromPagesDev) {
+      if (path === '/' || path === '/index.html' || path === '/index') path = '/lotto/';
+      else if (path === '/saju' || path === '/saju/' || path === '/saju/index.html' || path === '/saju/index') path = '/';
+    }
+    return Response.redirect(`https://${DOMAIN}${path}${url.search}`, 301);
+  }
+  return context.next();
+}

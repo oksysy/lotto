@@ -3,632 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>복도령의 로또 점지 - 로또 번호 추첨기와 당첨번호 통계</title>
-<meta name="description" content="복도령이 산통을 흔들어 1부터 45까지 숫자 중 6개를 뽑아 드려요. 번호별 당첨 통계와 회차별 당첨번호도 볼 수 있어요.">
+<title>복도령의 사주카페 - 무료 사주팔자 풀이, 궁합, 오늘의 운세</title>
+<meta name="description" content="생년월일과 태어난 시간으로 사주팔자를 정확하게 뽑고, 성격, 재물운, 직업, 연애, 건강, 올해 운세, 대운까지 복도령이 무료로 풀어 드려요.">
 <meta name="theme-color" content="#1C2142">
-<link rel="canonical" href="https://lotto-3uf.pages.dev/">
-<meta name="naver-site-verification" content="d33c05c7bba920f3bae18805ba4b7847eed67111">
-<meta name="google-site-verification" content="iluukPsOjYz7E0ADbxmdBou6IR7YC8CgV2O4QMBbpuw">
+<link rel="canonical" href="https://bokdoryeong.com/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="복도령의 로또 점지">
-<meta property="og:description" content="복도령이 산통을 흔들어 로또 번호 6개를 뽑아 드려요. 번호별 당첨 통계도 함께 볼 수 있어요.">
-<meta property="og:url" content="https://lotto-3uf.pages.dev/">
+<meta property="og:title" content="복도령의 사주카페 - 무료 사주팔자 풀이">
+<meta property="og:description" content="생년월일시로 사주팔자를 뽑고 성격, 재물운, 연애, 올해 운세까지 복도령이 풀어 드려요.">
+<meta property="og:url" content="https://bokdoryeong.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --night: #1C2142;
-    --night-2: #252C56;
-    --night-line: #3A4274;
-    --moon: #E7C26B;
-    --moon-soft: #F3DFA6;
-    --hanji: #F6F1E7;
-    --ink: #1E1C24;
-    --seal: #B8352B;
-    --talisman: #F0CC57;
-    --on-night: #EEE8DA;
-    --on-night-muted: #A9A8C4;
-    --muted: #6B6577;
-    --row: clamp(28px, 8.4vw, 34px);
-    --slot: clamp(40px, 11.5vw, 50px);
-  }
-  *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background: var(--night);
-    color: var(--on-night);
-    font: 400 16px/1.6 "IBM Plex Sans KR", system-ui, sans-serif;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-  }
-  button { font: inherit; }
-  a { color: inherit; }
-  :focus-visible { outline: 3px solid var(--moon); outline-offset: 3px; }
-
-  /* 머리 */
-  .site-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
-    width: 100%;
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 14px 20px;
-  }
-  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
-  .brand-seal {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border: 2px solid var(--seal);
-    border-radius: 4px;
-    background: var(--seal);
-    color: var(--hanji);
-    font-family: "Song Myung", serif;
-    font-size: 1.05rem;
-    line-height: 1;
-  }
-  .brand-name { font-family: "Song Myung", serif; font-size: 1.2rem; color: var(--on-night); }
-  .site-nav { display: flex; gap: 16px; font-size: .9375rem; font-weight: 600; }
-  .site-nav a { text-decoration: none; color: var(--on-night-muted); }
-  .site-nav a[aria-current="page"] { color: var(--moon); }
-  .site-nav a:hover { color: var(--on-night); }
-
-  .page {
-    flex: 1;
-    width: 100%;
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 12px 20px 24px;
-    display: grid;
-    gap: 36px;
-  }
-  @media (min-width: 900px) {
-    .page { grid-template-columns: 1fr 380px; align-items: start; gap: 40px 64px; padding-top: 28px; }
-    .intro { grid-column: 1 / -1; }
-  }
-
-  .intro { text-align: center; }
-  h1 {
-    margin: 0;
-    font-family: "Song Myung", serif;
-    font-weight: 400;
-    font-size: clamp(2.3rem, 9vw, 3.6rem);
-    line-height: 1.15;
-    color: var(--moon-soft);
-  }
-  .intro p { margin: .6rem auto 0; max-width: 30em; color: var(--on-night-muted); font-size: 1.0625rem; }
-
-  /* 점지 무대 */
-  .stage { position: relative; display: flex; flex-direction: column; align-items: center; }
-  .doryeong { display: block; width: min(84vw, 380px); height: auto; overflow: visible; }
-  #santong { transform-box: fill-box; transform-origin: 50% 85%; }
-
-  .talisman {
-    position: relative;
-    width: min(100%, 420px);
-    margin-top: -18px;
-    padding: 16px 16px 18px;
-    background:
-      repeating-linear-gradient(92deg, rgba(150,110,20,.05) 0 2px, transparent 2px 9px),
-      linear-gradient(180deg, #F4D46A, var(--talisman));
-    border-radius: 3px;
-    box-shadow: 0 18px 30px -18px rgba(0,0,0,.7);
-    color: var(--seal);
-  }
-  .talisman::before {
-    content: "";
-    position: absolute;
-    inset: 7px;
-    border: 2px solid rgba(184,53,43,.75);
-    outline: 1px solid rgba(184,53,43,.45);
-    outline-offset: 3px;
-    pointer-events: none;
-  }
-  .talisman-title {
-    margin: 0 0 12px;
-    text-align: center;
-    font-family: "Song Myung", serif;
-    font-size: 1.05rem;
-    color: var(--seal);
-  }
-  .slots { display: flex; justify-content: center; gap: clamp(4px, 1.6vw, 10px); }
-  .slot {
-    display: grid;
-    place-items: center;
-    width: var(--slot);
-    height: var(--slot);
-    border: 2px dashed rgba(184,53,43,.45);
-    border-radius: 50%;
-    font-family: "Song Myung", serif;
-    font-size: calc(var(--slot) * .52);
-    line-height: 1;
-    color: #A3241B;
-  }
-  .slot.filled { border-style: solid; border-color: rgba(184,53,43,.8); background: rgba(255,250,230,.35); }
-  .slot span { display: block; }
-  .seal {
-    position: absolute;
-    right: 14px;
-    top: 10px;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 2.5px solid var(--seal);
-    border-radius: 6px;
-    color: var(--seal);
-    font-family: "Song Myung", serif;
-    font-size: 1.5rem;
-    line-height: 1;
-    opacity: 0;
-    transform: rotate(-6deg);
-  }
-  .talisman.done .seal { opacity: .9; }
-
-  .grain {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 5px;
-    height: 3px;
-    border-radius: 50%;
-    background: #FBF6E9;
-    pointer-events: none;
-    z-index: 5;
-  }
-  .stick {
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 6;
-    display: flex;
-    justify-content: center;
-    width: 18px;
-    height: 96px;
-    padding-top: 6px;
-    border-radius: 3px;
-    background: linear-gradient(90deg, #C9A45A, #F0DAA4 45%, #D7B46C);
-    box-shadow: 0 4px 10px rgba(0,0,0,.35);
-    pointer-events: none;
-  }
-  .stick span {
-    writing-mode: vertical-rl;
-    font-family: "Song Myung", serif;
-    font-size: 17px;
-    line-height: 1;
-    color: var(--seal);
-  }
-
-  /* 버튼 */
-  .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; max-width: 420px; margin-top: 24px; }
-  .btn {
-    flex: 1 1 180px;
-    min-height: 54px;
-    padding: 14px 20px;
-    border: 1.5px solid var(--night-line);
-    border-radius: 12px;
-    background: var(--night-2);
-    color: var(--on-night);
-    font-weight: 600;
-    font-size: 1.0625rem;
-    line-height: 1.2;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  .btn.primary {
-    flex-basis: 100%;
-    border-color: var(--moon);
-    background: var(--moon);
-    color: var(--night);
-    font-family: "Song Myung", serif;
-    font-weight: 400;
-    font-size: 1.45rem;
-  }
-  .btn:active:not(:disabled) { transform: translateY(1px); }
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
-
-  /* 공 모양 번호 (목록과 통계용) */
-  .ball {
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    width: var(--row);
-    height: var(--row);
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 34% 27%, rgba(255,255,255,.85), rgba(255,255,255,0) 34%),
-      radial-gradient(circle at 50% 45%, var(--c) 58%, var(--cd));
-    box-shadow: inset -2px -3px 5px rgba(0,0,0,.18);
-    user-select: none;
-  }
-  .ball span {
-    display: grid;
-    place-items: center;
-    width: 64%;
-    height: 64%;
-    border-radius: 50%;
-    background: #fff;
-    color: var(--cd);
-    font-weight: 600;
-    font-size: calc(var(--row) * .36);
-    line-height: 1;
-  }
-  .c1 { --c: #FBC400; --cd: #8A6600; }
-  .c2 { --c: #3F7FE0; --cd: #1D4AA0; }
-  .c3 { --c: #F0503F; --cd: #B0261A; }
-  .c4 { --c: #9AA0A8; --cd: #545961; }
-  .c5 { --c: #43B460; --cd: #1F7536; }
-
-  /* 한지 카드 */
-  .paper { background: var(--hanji); color: var(--ink); border-radius: 6px; }
-  .slip { padding: 16px 16px 14px; }
-  .slip-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid var(--ink);
-  }
-  .slip h2, .stats h2 {
-    margin: 0;
-    font-family: "Song Myung", serif;
-    font-weight: 400;
-    line-height: 1.2;
-  }
-  .slip h2 { font-size: 1.5rem; }
-  .tools { display: flex; gap: 6px; }
-  .mini-btn {
-    min-height: 40px;
-    padding: 6px 12px;
-    border: 1.5px solid #CFC6B5;
-    border-radius: 8px;
-    background: #fff;
-    color: var(--ink);
-    font-weight: 600;
-    font-size: .9375rem;
-    cursor: pointer;
-  }
-  .mini-btn:disabled { opacity: .4; cursor: not-allowed; }
-  .rows { list-style: none; margin: 0; padding: 0; }
-  .rows li { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px dashed #D3C9B6; }
-  .rows li.fresh { animation: fresh 1.4s ease-out; }
-  @keyframes fresh { from { background: #F7E4A8; } to { background: transparent; } }
-  .tag {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 34px;
-    border: 1.5px solid var(--seal);
-    border-radius: 3px;
-    color: var(--seal);
-    font-family: "Song Myung", serif;
-    font-size: 1.1rem;
-  }
-  .row-balls { display: flex; flex-wrap: wrap; gap: 6px; }
-  .empty { margin: 16px 0 4px; color: var(--muted); }
-  .note { margin: 10px 0 0; font-size: .875rem; color: var(--muted); }
-
-  /* 통계 */
-  .stats { grid-column: 1 / -1; padding: 24px 18px; }
-  @media (min-width: 700px) { .stats { padding: 32px 32px; } }
-  .stats h2 { font-size: clamp(1.8rem, 6vw, 2.3rem); color: var(--ink); }
-  .stats-intro { margin: .4rem 0 0; color: var(--muted); max-width: 40em; }
-  .latest {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 20px;
-    margin-top: 22px;
-    padding: 16px;
-    background: #fff;
-    border: 1.5px solid #DDD3C0;
-    border-radius: 6px;
-  }
-  .latest h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
-  .latest h3 small { display: block; font-weight: 400; font-size: .875rem; color: var(--muted); }
-  .latest-balls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .latest-balls .plus { color: var(--muted); font-weight: 600; padding: 0 2px; }
-  .latest-links { display: flex; flex-wrap: wrap; gap: 4px 16px; width: 100%; font-weight: 600; font-size: .9375rem; }
-  .latest-links a { color: var(--seal); }
-
-  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 22px; }
-  .seg { display: inline-flex; padding: 3px; border: 1.5px solid #D3C9B6; border-radius: 10px; background: #fff; }
-  .seg button {
-    min-height: 38px;
-    padding: 6px 12px;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--ink);
-    font-size: .9375rem;
-    cursor: pointer;
-  }
-  .seg button[aria-pressed="true"] { background: var(--night); color: var(--on-night); font-weight: 600; }
-  .check { display: inline-flex; align-items: center; gap: 8px; font-size: .9375rem; cursor: pointer; }
-  .check input { width: 18px; height: 18px; accent-color: var(--night); }
-  .summary { margin: 18px 0 0; max-width: 40em; }
-  .summary strong { font-weight: 600; }
-
-  .freq { list-style: none; margin: 18px 0 0; padding: 0; columns: 1; column-gap: 40px; font-variant-numeric: tabular-nums; }
-  @media (min-width: 600px) { .freq { columns: 2; } }
-  @media (min-width: 960px) { .freq { columns: 3; } }
-  .freq li {
-    display: grid;
-    grid-template-columns: 28px 1fr 3.2em;
-    align-items: center;
-    gap: 10px;
-    padding: 3px 6px;
-    border-radius: 6px;
-    break-inside: avoid;
-    cursor: default;
-    outline-offset: 0;
-  }
-  .freq li:hover, .freq li:focus-visible { background: #ECE3D1; }
-  .freq .ball { --row: 28px; }
-  .bar-track { height: 14px; border-left: 1px solid #CFC6B5; }
-  .bar { height: 100%; background: #2B3A67; border-radius: 0 4px 4px 0; }
-  .freq li:hover .bar, .freq li:focus-visible .bar { background: #4A5C96; }
-  .count { text-align: right; font-size: .9375rem; }
-  .stats-note { margin: 16px 0 0; font-size: .875rem; color: var(--muted); }
-  .stats-error { margin-top: 18px; color: var(--seal); }
-
-  .tip {
-    position: fixed;
-    z-index: 20;
-    max-width: 240px;
-    padding: 10px 12px;
-    background: #fff;
-    color: var(--ink);
-    border: 1px solid #DDD3C0;
-    border-radius: 8px;
-    box-shadow: 0 8px 20px -10px rgba(0,0,0,.45);
-    font-size: .875rem;
-    line-height: 1.5;
-    pointer-events: none;
-  }
-  .tip strong { display: block; font-size: 1.125rem; }
-  .tip span { color: var(--muted); }
-
-  /* 사주카페 안내 */
-  .promo {
-    grid-column: 1 / -1;
-    display: grid;
-    gap: 4px;
-    padding: 22px 20px;
-    border: 1.5px solid var(--night-line);
-    border-radius: 8px;
-    background: var(--night-2);
-    text-decoration: none;
-  }
-  .promo:hover { border-color: var(--moon); }
-  .promo-title { font-family: "Song Myung", serif; font-size: 1.6rem; line-height: 1.3; color: var(--moon-soft); }
-  .promo-text { color: var(--on-night-muted); }
-
-  footer { padding: 8px 20px 32px; text-align: center; font-size: .875rem; color: var(--on-night-muted); }
-  .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 8px 0 12px; font-weight: 600; }
-  .foot-links a { color: var(--on-night); text-decoration: none; }
-  .foot-links a:hover { text-decoration: underline; }
-  footer p { margin: 4px auto; max-width: 36em; }
-
-  .toast {
-    position: fixed;
-    left: 50%;
-    bottom: calc(24px + env(safe-area-inset-bottom));
-    z-index: 30;
-    padding: 12px 20px;
-    border-radius: 999px;
-    background: var(--hanji);
-    color: var(--ink);
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(-50%, 10px);
-    transition: opacity .2s, transform .2s;
-  }
-  .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  .sr-only {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .rows li.fresh { animation: none; }
-    .toast { transition: none; }
-  }
-</style>
+<link rel="stylesheet" href="saju/saju.css">
 </head>
 <body>
 <header class="site-top">
-  <a class="brand" href="./">
-    <span class="brand-seal" aria-hidden="true">福</span>
-    <span class="brand-name">복도령의 사주카페</span>
-  </a>
+  <a class="brand" href="index.html"><span class="brand-seal" aria-hidden="true">福</span><span class="brand-name">복도령의 사주카페</span></a>
   <nav class="site-nav" aria-label="메뉴">
-    <a href="saju/index.html">사주 풀이</a>
+    <a href="index.html" aria-current="page">사주 풀이</a>
+    <a href="saju/gunghap.html">궁합</a>
     <a href="saju/today.html">오늘의 운세</a>
-    <a href="./" aria-current="page">로또 점지</a>
-    <a href="round/index.html">회차별 당첨번호</a>
+    <a href="lotto/index.html">로또 점지</a>
   </nav>
 </header>
 
-<div class="page">
-  <section class="intro">
-    <h1>복도령의 로또 점지</h1>
-    <p>복도령이 산통을 흔들어 1부터 45까지 숫자 중 6개를 뽑아 드려요. 재미로 받아 가세요.</p>
+<main class="wrap">
+  <section class="hero">
+    <img src="assets/doryeong-fan.svg" alt="부채를 든 복도령" width="400" height="440">
+    <h1>복도령의 사주카페</h1>
+    <p class="lede">태어난 날과 시간을 알려 주시면, 복도령이 사주팔자 여덟 글자를 정확하게 뽑아 성격부터 재물운, 올해 운세까지 차근차근 풀어 드려요.</p>
   </section>
 
-  <main class="stage" id="stage">
-    <svg class="doryeong" viewBox="0 0 400 440" aria-hidden="true">
-      <defs>
-        <radialGradient id="dMoon" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#F8E6B0"/><stop offset=".7" stop-color="#E9C46E"/><stop offset="1" stop-color="#D8AA4F"/></radialGradient>
-        <radialGradient id="dGlow" cx="50%" cy="50%" r="50%"><stop offset=".62" stop-color="#E9C46E" stop-opacity=".32"/><stop offset="1" stop-color="#E9C46E" stop-opacity="0"/></radialGradient>
-        <radialGradient id="dSkin" cx="42%" cy="36%" r="72%"><stop offset="0" stop-color="#F9E3CE"/><stop offset=".68" stop-color="#F0CDAF"/><stop offset="1" stop-color="#E0B08E"/></radialGradient>
-        <linearGradient id="dCap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3F55"/><stop offset=".45" stop-color="#181920"/><stop offset="1" stop-color="#0D0E13"/></linearGradient>
-        <linearGradient id="dRobe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8F3EA"/><stop offset="1" stop-color="#D9CDB9"/></linearGradient>
-        <linearGradient id="dCollar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36487F"/><stop offset="1" stop-color="#202D56"/></linearGradient>
-        <linearGradient id="dBamboo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#93692C"/><stop offset=".32" stop-color="#DDB96B"/><stop offset=".6" stop-color="#C69A47"/><stop offset="1" stop-color="#86602A"/></linearGradient>
-        <radialGradient id="dIris" cx="45%" cy="38%" r="62%"><stop offset="0" stop-color="#6A4A38"/><stop offset="1" stop-color="#1B120E"/></radialGradient>
-        <clipPath id="dEyeL"><path d="M161 213 C167 204 185 203 192 211 C186 219 168 220 161 213 Z"/></clipPath>
-        <clipPath id="dEyeR"><path d="M239 213 C233 204 215 203 208 211 C214 219 232 220 239 213 Z"/></clipPath>
-      </defs>
-      <circle cx="200" cy="190" r="176" fill="url(#dGlow)"/>
-      <circle cx="200" cy="190" r="134" fill="url(#dMoon)"/>
-      <g fill="#D3A54F" opacity=".32"><circle cx="138" cy="138" r="15"/><circle cx="264" cy="116" r="9"/><circle cx="286" cy="232" r="13"/><circle cx="118" cy="232" r="7"/></g>
-      <g fill="#2C356A">
-        <path d="M18 318 C30 300 58 300 68 314 C78 302 104 304 110 322 C124 322 132 332 130 342 C128 350 120 352 112 350 C90 356 40 356 20 350 C8 346 6 326 18 318 Z"/>
-        <path d="M382 306 C370 290 344 292 336 306 C326 296 302 300 298 316 C284 318 278 330 282 338 C286 346 296 348 304 346 C326 352 364 352 382 346 C396 342 398 314 382 306 Z"/>
-      </g>
-      <path d="M140 192 C133 232 134 266 141 306 L148 305 C143 266 142 232 147 194 Z" fill="#14151C"/>
-      <path d="M260 192 C267 232 266 266 259 306 L252 305 C257 266 258 232 253 194 Z" fill="#14151C"/>
-      <path d="M36 440 C44 372 94 334 160 322 L240 322 C306 334 356 372 364 440 Z" fill="url(#dRobe)"/>
-      <path d="M96 404 C108 384 124 370 148 360" fill="none" stroke="#CDBFA8" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M304 404 C292 384 276 370 252 360" fill="none" stroke="#CDBFA8" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M182 262 L218 262 L222 326 L178 326 Z" fill="#E7BD9C"/>
-      <path d="M182 274 Q200 294 218 274 L218 262 L182 262 Z" fill="#C9977A" opacity=".55"/>
-      <path d="M162 320 L203 408 L240 320 L260 328 L205 438 L142 328 Z" fill="url(#dCollar)"/>
-      <path d="M166 322 L203 400 L237 322" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/>
-      <path d="M146 196 C134 192 130 214 136 226 C140 234 148 234 150 228 Z" fill="#EDC4A4"/>
-      <path d="M142 205 C139 211 140 218 144 222" fill="none" stroke="#C9977A" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M254 196 C266 192 270 214 264 226 C260 234 252 234 250 228 Z" fill="#EDC4A4"/>
-      <path d="M258 205 C261 211 260 218 256 222" fill="none" stroke="#C9977A" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M146 196 C146 160 170 142 200 142 C230 142 254 160 254 196 C254 234 240 262 219 277 Q200 289 181 277 C160 262 146 234 146 196 Z" fill="url(#dSkin)"/>
-      <path d="M150 228 C156 252 168 268 181 277 Q200 289 219 277 C232 268 244 252 250 228 C244 254 226 273 200 275 C174 273 156 254 150 228 Z" fill="#D29F80" opacity=".35"/>
-      <path d="M134 188 C128 140 148 98 184 82 L200 72 L216 82 C252 98 272 140 266 188 C248 174 226 168 200 168 C174 168 152 174 134 188 Z" fill="url(#dCap)"/>
-      <path d="M200 74 C193 100 191 128 195 156" fill="none" stroke="#08090D" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M176 92 C166 112 162 134 165 156" fill="none" stroke="#08090D" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
-      <path d="M226 94 C236 114 240 134 237 156" fill="none" stroke="#08090D" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
-      <path d="M150 142 C158 116 172 100 188 91" fill="none" stroke="#5A607E" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-      <path d="M132 190 C150 172 174 164 200 164 C226 164 250 172 268 190 L268 178 C250 160 226 152 200 152 C174 152 150 160 132 178 Z" fill="#23252F"/>
-      <path d="M134 180 C152 163 175 156 200 156 C225 156 248 163 266 180" fill="none" stroke="#454A62" stroke-width="1.6"/>
-      <path d="M159 196 C169 189 183 187 194 190 L193.5 194.5 C183 192.5 170 194 160.5 200 Z" fill="#1B1B22"/>
-      <path d="M241 196 C231 189 217 187 206 190 L206.5 194.5 C217 192.5 230 194 239.5 200 Z" fill="#1B1B22"/>
-      <path d="M161 213 C167 204 185 203 192 211 C186 219 168 220 161 213 Z" fill="#FBF7F1"/>
-      <g clip-path="url(#dEyeL)"><circle cx="177" cy="211" r="7.2" fill="url(#dIris)"/><circle cx="177" cy="211" r="3" fill="#0B0705"/></g>
-      <circle cx="179.6" cy="208.4" r="1.9" fill="#FFFFFF"/>
-      <path d="M158 214 L161 212.5 C167 203 186 202 193 211" fill="none" stroke="#1B1B22" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M165 204.5 C172 199.5 184 199.5 190 205" fill="none" stroke="#C9987A" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M167 217 C173 220 182 220 188 216" fill="none" stroke="#C9987A" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
-      <path d="M239 213 C233 204 215 203 208 211 C214 219 232 220 239 213 Z" fill="#FBF7F1"/>
-      <g clip-path="url(#dEyeR)"><circle cx="223" cy="211" r="7.2" fill="url(#dIris)"/><circle cx="223" cy="211" r="3" fill="#0B0705"/></g>
-      <circle cx="225.6" cy="208.4" r="1.9" fill="#FFFFFF"/>
-      <path d="M242 214 L239 212.5 C233 203 214 202 207 211" fill="none" stroke="#1B1B22" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M235 204.5 C228 199.5 216 199.5 210 205" fill="none" stroke="#C9987A" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M233 217 C227 220 218 220 212 216" fill="none" stroke="#C9987A" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
-      <path d="M203 224 C204 234 205 240 206 245" fill="none" stroke="#E0B08E" stroke-width="3" stroke-linecap="round" opacity=".6"/>
-      <path d="M201 222 C200 233 197 241 195 245 Q200 249 206 245.5" fill="none" stroke="#BF8B6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <ellipse cx="165" cy="238" rx="11" ry="6" fill="#EE9F8A" opacity=".18"/>
-      <ellipse cx="235" cy="238" rx="11" ry="6" fill="#EE9F8A" opacity=".18"/>
-      <path d="M188 261 Q200 266.5 212 261" fill="none" stroke="#9E5546" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M193 267.5 Q200 270.5 207 267.5" fill="none" stroke="#D99C86" stroke-width="2" stroke-linecap="round" opacity=".7"/>
-      <path d="M48 440 C60 404 98 378 150 372 C166 371 176 378 178 392 L180 440 Z" fill="url(#dRobe)"/>
-      <path d="M150 372 C166 371 176 378 178 392 L180 440 L167 440 L165 397 C163 388 158 384 150 384 Z" fill="#2B3A67"/>
-      <path d="M352 440 C340 404 302 378 250 372 C234 371 224 378 222 392 L220 440 Z" fill="url(#dRobe)"/>
-      <path d="M250 372 C234 371 224 378 222 392 L220 440 L233 440 L235 397 C237 388 242 384 250 384 Z" fill="#2B3A67"/>
-      <g id="santong">
-        <ellipse id="tubeTop" cx="200" cy="322" rx="23" ry="6" fill="#4A3414"/>
-        <g stroke-linecap="round">
-          <path d="M186 330 L176 290" stroke="#E6CC92" stroke-width="4.5"/>
-          <path d="M193 330 L189 282" stroke="#EFD9A6" stroke-width="4.5"/>
-          <path d="M201 330 L201 278" stroke="#E6CC92" stroke-width="4.5"/>
-          <path d="M209 330 L213 283" stroke="#EFD9A6" stroke-width="4.5"/>
-          <path d="M216 330 L225 292" stroke="#E6CC92" stroke-width="4.5"/>
-        </g>
-        <g stroke="#3A2A1A" stroke-width="1.4" stroke-linecap="round">
-          <path d="M175 295 L179.5 294 M176.2 299 L180.6 298"/>
-          <path d="M187.8 287 L192.3 286.6 M188.2 291 L192.6 290.7"/>
-          <path d="M198.8 283 L203.2 283 M198.8 287 L203.2 287"/>
-          <path d="M210.3 288 L214.6 288.4 M209.9 292 L214.2 292.3"/>
-          <path d="M221 297.5 L225.4 298.5"/>
-        </g>
-        <path d="M177 322 Q200 330 223 322 L221 438 L179 438 Z" fill="url(#dBamboo)"/>
-        <path d="M177 322 Q200 314 223 322" fill="none" stroke="#B48A3F" stroke-width="2"/>
-        <path d="M177 322 Q200 330 223 322" fill="none" stroke="#EAD08F" stroke-width="2.5"/>
-        <path d="M178 362 Q200 368 222 362" fill="none" stroke="#8A632A" stroke-width="3"/>
-        <path d="M178 376 Q200 384 222 376" fill="none" stroke="#B8352B" stroke-width="4"/>
-        <rect x="193" y="388" width="14" height="30" rx="1.5" fill="#EFCB55"/>
-        <path d="M200 392 L200 414 M196 397 L204 397 M196 406 L204 406" stroke="#B8352B" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M172 384 C182 377 196 379 201 388 C203 396 197 405 186 405 C177 405 169 399 169 392 Z" fill="#EFC8A8"/>
-        <path d="M182 385 L191 391 M178 391 L188 397" stroke="#C9977A" stroke-width="1.4" stroke-linecap="round"/>
-        <path d="M228 400 C218 394 204 396 199 405 C197 413 203 422 214 422 C223 422 231 416 231 409 Z" fill="#EFC8A8"/>
-        <path d="M218 402 L209 408 M222 408 L212 414" stroke="#C9977A" stroke-width="1.4" stroke-linecap="round"/>
-      </g>
-      <g fill="#F6DFA0">
-        <path d="M48 96 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
-        <path d="M352 70 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/>
-        <circle cx="336" cy="140" r="2"/>
-        <circle cx="70" cy="170" r="1.6"/>
-      </g>
-    </svg>
-
-    <div class="talisman" id="talisman">
-      <p class="talisman-title">복도령이 점지한 번호</p>
-      <div class="slots" id="slots" aria-hidden="true">
-        <div class="slot"></div><div class="slot"></div><div class="slot"></div>
-        <div class="slot"></div><div class="slot"></div><div class="slot"></div>
-      </div>
-      <div class="seal" id="seal" aria-hidden="true">福</div>
+  <form class="card form" id="sajuForm" novalidate>
+    <h2>생년월일을 알려 주세요</h2>
+    <div class="field">
+      <label for="nameIn">이름 <span class="muted">(선택)</span></label>
+      <input class="input" id="nameIn" name="person" maxlength="12" autocomplete="off" placeholder="풀이에서 불러 드릴 이름">
     </div>
-
-    <div class="controls">
-      <button class="btn primary" id="drawBtn" type="button">번호 점지받기</button>
-      <button class="btn" id="quickBtn" type="button">5게임 한 번에 받기</button>
-    </div>
-    <p class="sr-only" id="live" aria-live="polite"></p>
-  </main>
-
-  <aside class="slip paper" aria-labelledby="slipTitle">
-    <div class="slip-head">
-      <h2 id="slipTitle">내 번호</h2>
-      <div class="tools">
-        <button class="mini-btn" id="copyBtn" type="button">복사</button>
-        <button class="mini-btn" id="clearBtn" type="button">지우기</button>
+    <div class="field">
+      <span class="label" id="genderLabel">성별</span>
+      <div class="seg" role="radiogroup" aria-labelledby="genderLabel">
+        <label><input type="radio" name="gender" value="m"><span>남성</span></label>
+        <label><input type="radio" name="gender" value="f"><span>여성</span></label>
       </div>
     </div>
-    <ol class="rows" id="rows"></ol>
-    <p class="empty" id="empty">아직 받은 번호가 없어요. 번호 점지받기를 눌러 보세요.</p>
-    <p class="note">최근 5게임까지 이 기기에 저장돼요.</p>
-  </aside>
-
-  <section class="stats paper" id="stats" aria-labelledby="statsTitle">
-    <h2 id="statsTitle">번호별 당첨 통계</h2>
-    <p class="stats-intro" id="statsIntro">지금까지 각 번호가 당첨번호로 몇 번 나왔는지 보여 줘요.</p>
-
-    <div class="latest" id="latest"></div>
-
-    <div class="filters">
-      <div class="seg" role="group" aria-label="기간">
-        <button type="button" data-range="all" aria-pressed="true">전체</button>
-        <button type="button" data-range="100" aria-pressed="false">최근 100회</button>
-        <button type="button" data-range="30" aria-pressed="false">최근 30회</button>
+    <div class="field">
+      <span class="label" id="calLabel">생년월일</span>
+      <div class="row">
+        <div class="seg" role="radiogroup" aria-labelledby="calLabel">
+          <label><input type="radio" name="calendar" value="solar" checked><span>양력</span></label>
+          <label><input type="radio" name="calendar" value="lunar"><span>음력</span></label>
+        </div>
+        <label class="check" id="leapWrap" hidden><input type="checkbox" id="leap"> 윤달이에요</label>
       </div>
-      <div class="seg" role="group" aria-label="정렬">
-        <button type="button" data-sort="num" aria-pressed="true">번호순</button>
-        <button type="button" data-sort="count" aria-pressed="false">많이 나온 순</button>
+      <div class="date-row">
+        <input class="input" id="year" type="number" inputmode="numeric" min="1920" max="2050" placeholder="태어난 해 (예: 1990)" aria-label="태어난 해">
+        <select class="select" id="month" aria-label="태어난 달"><option value="">월</option></select>
+        <select class="select" id="day" aria-label="태어난 날"></select>
       </div>
-      <label class="check"><input type="checkbox" id="bonusChk"> 보너스 번호 포함</label>
     </div>
+    <div class="field">
+      <label for="time">태어난 시간</label>
+      <input class="input" id="time" type="time" step="60">
+      <label class="check"><input type="checkbox" id="noTime"> 태어난 시간을 몰라요</label>
+    </div>
+    <div class="field">
+      <label for="city">태어난 곳</label>
+      <select class="select" id="city"></select>
+      <span class="note">태어난 곳의 경도에 맞춰 시간을 보정해요. 서울은 시계보다 약 32분 이른 시각으로 계산해요.</span>
+    </div>
+    <details class="advanced">
+      <summary>더 자세한 설정</summary>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="yaJasi"> 밤 11시~12시 출생은 태어난 날 그대로 보기 (야자시)</label>
+        <span class="note">기본은 밤 11시부터 다음 날로 봐요. 학파에 따라 다르게 보기도 해요.</span>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="noCorrection"> 경도 보정 없이 시계 시간 그대로 보기</label>
+      </div>
+    </details>
+    <p class="error" id="formError" role="alert"></p>
+    <button class="btn primary" type="submit">복도령에게 사주 묻기</button>
+    <p class="note" style="margin-top:12px">입력한 정보는 서버로 보내지 않고, 이 기기의 브라우저 안에서만 계산해요.</p>
+  </form>
 
-    <p class="summary" id="summary"></p>
-    <ol class="freq" id="freq" aria-label="번호별 당첨 횟수"></ol>
-    <p class="stats-note">과거에 많이 나온 번호라고 다음에 더 잘 나오는 건 아니에요. 매 회차 모든 번호가 뽑힐 확률은 같아요.</p>
+  <section class="card learn" aria-labelledby="learnTitle">
+    <h2 id="learnTitle">사주팔자란 무엇인가요</h2>
+    <p>사주(四柱)는 태어난 해, 달, 날, 시간을 네 개의 기둥으로 세운 것이에요. 기둥마다 위에 천간 한 글자, 아래에 지지 한 글자가 있어 모두 여덟 글자가 되기 때문에 사주팔자(四柱八字)라고 불러요.</p>
+    <h3>천간과 지지</h3>
+    <p>천간은 갑, 을, 병, 정, 무, 기, 경, 신, 임, 계의 열 글자이고, 지지는 자, 축, 인, 묘, 진, 사, 오, 미, 신, 유, 술, 해의 열두 글자예요. 이 둘이 짝을 이뤄 60갑자가 되고, 해와 달과 날과 시간이 60갑자를 따라 돌아가요.</p>
+    <h3>오행</h3>
+    <p>모든 글자는 목(나무), 화(불), 토(흙), 금(쇠), 수(물)의 다섯 기운 중 하나에 속해요. 다섯 기운은 서로 살려 주기도 하고 눌러 주기도 하는데, 사주풀이는 이 기운들이 내 사주에서 어떻게 어우러지는지를 읽는 일이에요.</p>
+    <h3>일간과 십성</h3>
+    <p>태어난 날의 천간을 일간이라고 하고, 사주에서 나 자신을 뜻해요. 나머지 글자가 일간과 어떤 관계인지에 따라 비견, 겁재, 식신, 상관, 편재, 정재, 편관, 정관, 편인, 정인의 열 가지 십성으로 나누고, 이를 통해 성격, 재물, 직업, 인연을 풀어요.</p>
+    <h3>대운과 세운</h3>
+    <p>대운은 10년마다 바뀌는 운의 큰 흐름이고, 세운은 해마다 들어오는 운이에요. 타고난 사주에 어떤 운이 들어오느냐에 따라 같은 사주라도 시기마다 다른 일이 펼쳐져요.</p>
+    <h3>복도령은 이렇게 계산해요</h3>
+    <dl>
+      <dt>절기를 분 단위로</dt>
+      <dd>사주의 해와 달은 음력 1일이 아니라 입춘 같은 절기를 기준으로 바뀌어요. 복도령은 1900년부터 2100년까지의 절기 시각을 분 단위로 계산해 경계에 태어난 분도 정확하게 뽑아요.</dd>
+      <dt>태어난 곳의 경도 보정</dt>
+      <dd>한국의 시계는 동경 135도를 기준으로 하지만, 서울의 실제 해의 시간은 약 32분 늦어요. 태어난 곳에 맞춰 시간을 보정해 시주를 정확하게 정해요.</dd>
+      <dt>옛 서머타임과 표준시</dt>
+      <dd>1948~1960년, 1987~1988년의 서머타임과 1954~1961년의 표준시 변경까지 반영해요.</dd>
+    </dl>
+    <p class="note" style="margin-top:14px">사주풀이는 자평명리의 이론을 바탕으로 한 참고용 해석이에요. 중요한 결정은 스스로의 판단과 전문가의 조언을 함께 들어 주세요.</p>
   </section>
-
-  <a class="promo" href="saju/index.html">
-    <span class="promo-title">복도령에게 사주도 물어보세요</span>
-    <span class="promo-text">생년월일과 태어난 시간으로 타고난 성향, 재물운, 올해 운세를 무료로 풀어 드려요.</span>
-  </a>
-</div>
-<div class="tip" id="tip" role="tooltip" hidden></div>
+</main>
 
 <footer>
   <nav class="foot-links" aria-label="사이트 정보">
@@ -636,421 +117,13 @@
     <a href="privacy.html">개인정보처리방침</a>
     <a href="contact.html">문의</a>
   </nav>
-  <p>번호는 매번 무작위로 뽑으며 당첨을 보장하지 않아요. 재미로만 즐겨 주세요.</p>
-  <p>로또는 만 19세 이상만 구매할 수 있어요.</p>
+  <p>사주풀이는 재미와 참고를 위한 것이며, 미래를 보장하지 않아요.</p>
 </footer>
 
-<div class="toast" id="toast" role="status"></div>
-
-<script src="lotto-data.js"></script>
-<script>
-(() => {
-  const $ = (s) => document.querySelector(s);
-  const stage = $('#stage');
-  const santong = $('#santong');
-  const tubeTop = $('#tubeTop');
-  const talisman = $('#talisman');
-  const seal = $('#seal');
-  const slots = [...$('#slots').children];
-  const drawBtn = $('#drawBtn');
-  const quickBtn = $('#quickBtn');
-  const copyBtn = $('#copyBtn');
-  const clearBtn = $('#clearBtn');
-  const rowsEl = $('#rows');
-  const emptyEl = $('#empty');
-  const live = $('#live');
-  const toastEl = $('#toast');
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const TAGS = 'ABCDE';
-  const STORE_KEY = 'lotto-picks-v1';
-
-  /* ---------- 번호 ---------- */
-  const colorClass = (n) => 'c' + Math.ceil(n / 10);
-  function makeBall(n) {
-    const el = document.createElement('span');
-    el.className = `ball ${colorClass(n)}`;
-    el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<span>${n}</span>`;
-    return el;
-  }
-  // 브라우저의 암호용 난수로 치우침 없이 뽑기
-  function randInt(max) {
-    const buf = new Uint32Array(1);
-    const limit = Math.floor(0x100000000 / max) * max;
-    let x;
-    do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
-    return x % max;
-  }
-  function pickSix() {
-    const pool = Array.from({ length: 45 }, (_, i) => i + 1);
-    for (let i = 0; i < 6; i++) {
-      const j = i + randInt(45 - i);
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    return pool.slice(0, 6);
-  }
-
-  /* ---------- 애니메이션 도우미 ---------- */
-  let skipping = false, timers = [];
-  const instant = () => skipping || reduceMotion.matches;
-  const dur = (ms) => (instant() ? 1 : ms);
-  function wait(ms) {
-    if (instant()) return Promise.resolve();
-    return new Promise((res) => {
-      const t = { res, id: setTimeout(() => { timers = timers.filter((x) => x !== t); res(); }, ms) };
-      timers.push(t);
-    });
-  }
-  function skipAll() {
-    skipping = true;
-    timers.forEach((t) => { clearTimeout(t.id); t.res(); });
-    timers = [];
-    stage.getAnimations({ subtree: true }).forEach((a) => a.finish());
-  }
-  function rel(el) {
-    const s = stage.getBoundingClientRect(), e = el.getBoundingClientRect();
-    return { x: e.left - s.left, y: e.top - s.top, w: e.width, h: e.height };
-  }
-  const tubePoint = () => { const r = rel(tubeTop); return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; };
-
-  // 쌀 뿌리기
-  function scatterRice() {
-    if (instant()) return;
-    const p = tubePoint();
-    for (let i = 0; i < 26; i++) {
-      const g = document.createElement('span');
-      g.className = 'grain';
-      stage.appendChild(g);
-      const ang = (-160 + Math.random() * 140) * Math.PI / 180;
-      const dist = 50 + Math.random() * 110;
-      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
-      const rot = Math.random() * 360;
-      g.animate([
-        { transform: `translate(${p.x}px, ${p.y - 30}px) rotate(${rot}deg)`, opacity: 1, easing: 'cubic-bezier(.2,.7,.4,1)' },
-        { transform: `translate(${p.x + dx}px, ${p.y - 30 + dy}px) rotate(${rot + 180}deg)`, opacity: 1, offset: 0.45, easing: 'cubic-bezier(.5,0,1,1)' },
-        { transform: `translate(${p.x + dx * 1.3}px, ${p.y + 80 + Math.random() * 60}px) rotate(${rot + 300}deg)`, opacity: 0 },
-      ], { duration: 900 + Math.random() * 400 }).finished.then(() => g.remove(), () => g.remove());
-    }
-  }
-
-  // 산통 흔들기
-  function shake(ms) {
-    return santong.animate([
-      { transform: 'rotate(0deg)' },
-      { transform: 'rotate(-8deg)' },
-      { transform: 'rotate(7deg)' },
-      { transform: 'rotate(-6deg)' },
-      { transform: 'rotate(5deg)' },
-      { transform: 'rotate(-3deg)' },
-      { transform: 'rotate(0deg)' },
-    ], { duration: dur(ms), easing: 'ease-in-out' }).finished;
-  }
-
-  // 산가지가 튀어나와 부적의 칸으로 날아감
-  async function drawStick(n, i) {
-    const p = tubePoint();
-    const s = rel(slots[i]);
-    const tx = s.x + s.w / 2 - 7, ty = s.y + s.h / 2 - 46;
-    // 얼굴을 가리지 않도록 도령의 오른쪽 어깨 위(달 앞)로 튀어 올라요
-    const side = rel(stage.querySelector('.doryeong')).w * 0.27;
-    const el = document.createElement('div');
-    el.className = 'stick';
-    el.innerHTML = `<span>${n}</span>`;
-    stage.appendChild(el);
-    await el.animate([
-      { transform: `translate(${p.x - 7}px, ${p.y - 40}px) rotate(0deg) scale(1)`, opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' },
-      { transform: `translate(${p.x + 6}px, ${p.y - 80}px) rotate(14deg) scale(1)`, opacity: 1, offset: 0.12, easing: 'cubic-bezier(.2,.8,.3,1)' },
-      { transform: `translate(${p.x + side}px, ${p.y - 130}px) rotate(8deg) scale(1)`, opacity: 1, offset: 0.4 },
-      { transform: `translate(${p.x + side}px, ${p.y - 130}px) rotate(0deg) scale(1)`, opacity: 1, offset: 0.55, easing: 'cubic-bezier(.6,0,.4,1)' },
-      { transform: `translate(${tx}px, ${ty}px) rotate(90deg) scale(.45)`, opacity: 0 },
-    ], { duration: dur(1150), fill: 'forwards' }).finished;
-    el.remove();
-    const num = document.createElement('span');
-    num.textContent = n;
-    slots[i].replaceChildren(num);
-    slots[i].classList.add('filled');
-    await num.animate([
-      { transform: 'scale(1.8)', opacity: 0 },
-      { transform: 'scale(1)', opacity: 1 },
-    ], { duration: dur(260), easing: 'cubic-bezier(.2,.9,.3,1.3)' }).finished;
-  }
-
-  // 작은 번호부터 순서대로 정리
-  async function sortSlots() {
-    const items = slots.map((s) => s.firstElementChild);
-    const sorted = [...items].sort((a, b) => Number(a.textContent) - Number(b.textContent));
-    const first = new Map(items.map((el) => [el, el.getBoundingClientRect().left]));
-    sorted.forEach((el, i) => slots[i].appendChild(el));
-    const moves = sorted.map((el) => {
-      const dx = first.get(el) - el.getBoundingClientRect().left;
-      if (Math.abs(dx) < 1) return null;
-      return el.animate([
-        { transform: `translate(${dx}px, 0)` },
-        { transform: `translate(${dx / 2}px, -14px)` },
-        { transform: 'translate(0, 0)' },
-      ], { duration: dur(520), easing: 'ease-in-out' }).finished;
-    });
-    await Promise.all(moves.filter(Boolean));
-  }
-
-  function stampSeal() {
-    talisman.classList.add('done');
-    return seal.animate([
-      { transform: 'scale(2.4) rotate(-14deg)', opacity: 0 },
-      { transform: 'scale(.9) rotate(-6deg)', opacity: .9, offset: 0.7 },
-      { transform: 'scale(1) rotate(-6deg)', opacity: .9 },
-    ], { duration: dur(420), easing: 'ease-in' }).finished;
-  }
-
-  /* ---------- 점지 ---------- */
-  let busy = false;
-  async function draw() {
-    if (busy) { skipAll(); return; }
-    busy = true;
-    skipping = false;
-    drawBtn.textContent = '바로 보기';
-    quickBtn.disabled = true;
-    talisman.classList.remove('done');
-    seal.getAnimations().forEach((a) => a.cancel());
-    slots.forEach((s) => { s.replaceChildren(); s.classList.remove('filled'); });
-    live.textContent = '복도령이 산통을 흔들고 있어요.';
-
-    const nums = pickSix();
-    scatterRice();
-    await wait(350);
-    for (let i = 0; i < 6; i++) {
-      await shake(i === 0 ? 1000 : 520);
-      await drawStick(nums[i], i);
-    }
-    await wait(200);
-    await sortSlots();
-    await stampSeal();
-
-    const sorted = [...nums].sort((a, b) => a - b);
-    addGames([sorted]);
-    live.textContent = `복도령이 점지한 번호는 ${sorted.join(', ')}이에요.`;
-    busy = false;
-    skipping = false;
-    drawBtn.textContent = '다시 점지받기';
-    quickBtn.disabled = false;
-  }
-
-  function quickFive() {
-    const list = Array.from({ length: 5 }, () => pickSix().sort((a, b) => a - b));
-    addGames(list);
-    live.textContent = '5게임을 받았어요.';
-    toast('5게임을 받았어요');
-  }
-
-  /* ---------- 내 번호 ---------- */
-  function load() {
-    try {
-      const g = JSON.parse(localStorage.getItem(STORE_KEY));
-      return Array.isArray(g) ? g.filter((x) => Array.isArray(x) && x.length === 6).slice(-5) : [];
-    } catch { return []; }
-  }
-  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(games)); } catch {} }
-  let games = load();
-
-  function addGames(list) {
-    games = games.concat(list).slice(-5);
-    save();
-    renderSlip(list.length);
-  }
-  function renderSlip(fresh = 0) {
-    rowsEl.replaceChildren(...games.map((g, i) => {
-      const li = document.createElement('li');
-      if (i >= games.length - fresh) li.className = 'fresh';
-      const sr = document.createElement('span');
-      sr.className = 'sr-only';
-      sr.textContent = `${TAGS[i]}게임: ${g.join(', ')}`;
-      const tag = document.createElement('span');
-      tag.className = 'tag';
-      tag.setAttribute('aria-hidden', 'true');
-      tag.textContent = TAGS[i];
-      const wrap = document.createElement('div');
-      wrap.className = 'row-balls';
-      g.forEach((n) => wrap.appendChild(makeBall(n)));
-      li.append(sr, tag, wrap);
-      return li;
-    }));
-    const has = games.length > 0;
-    emptyEl.hidden = has;
-    copyBtn.disabled = !has;
-    clearBtn.disabled = !has;
-  }
-  async function copyGames() {
-    const text = games.map((g, i) => `${TAGS[i]}: ${g.join(', ')}`).join('\n');
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    toast('번호를 복사했어요');
-  }
-  function clearGames() { games = []; save(); renderSlip(); toast('번호를 지웠어요'); }
-
-  let toastTimer;
-  function toast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
-  }
-
-  /* ---------- 번호별 당첨 통계 ---------- */
-  const DATA = window.LOTTO_DATA;
-  const statsState = { range: 'all', sort: 'num', bonus: false };
-  const freqEl = $('#freq');
-  const tipEl = $('#tip');
-  const fmtDate = (ymd) => `${ymd.slice(0, 4)}년 ${Number(ymd.slice(4, 6))}월 ${Number(ymd.slice(6, 8))}일`;
-
-  function renderLatest() {
-    const d = DATA.draws[DATA.draws.length - 1];
-    const h = document.createElement('h3');
-    h.textContent = `${d[0]}회 당첨번호`;
-    const small = document.createElement('small');
-    small.textContent = `${fmtDate(d[1])} 추첨`;
-    h.appendChild(small);
-    const balls = document.createElement('div');
-    balls.className = 'latest-balls';
-    d.slice(2, 8).forEach((n) => balls.appendChild(makeBall(n)));
-    const plus = document.createElement('span');
-    plus.className = 'plus';
-    plus.textContent = '+';
-    plus.setAttribute('aria-hidden', 'true');
-    balls.append(plus, makeBall(d[8]));
-    const sr = document.createElement('span');
-    sr.className = 'sr-only';
-    sr.textContent = `당첨번호 ${d.slice(2, 8).join(', ')}, 보너스 번호 ${d[8]}`;
-    const links = document.createElement('div');
-    links.className = 'latest-links';
-    links.append(
-      Object.assign(document.createElement('a'), { href: `round/${d[0]}.html`, textContent: `${d[0]}회 당첨금과 번호 분석 보기` }),
-      Object.assign(document.createElement('a'), { href: 'round/index.html', textContent: '회차별 당첨번호 전체 보기' })
-    );
-    $('#latest').replaceChildren(h, balls, sr, links);
-  }
-
-  function computeStats() {
-    const draws = statsState.range === 'all' ? DATA.draws : DATA.draws.slice(-Number(statsState.range));
-    const latestRound = DATA.draws[DATA.draws.length - 1][0];
-    const stats = Array.from({ length: 46 }, (_, n) => ({ n, count: 0, last: 0 }));
-    for (const d of draws) {
-      const nums = statsState.bonus ? d.slice(2, 9) : d.slice(2, 8);
-      for (const n of nums) { stats[n].count++; stats[n].last = d[0]; }
-    }
-    return { list: stats.slice(1), total: draws.length, from: draws[0][0], latestRound };
-  }
-
-  function renderStats() {
-    const { list, total, from, latestRound } = computeStats();
-    const max = Math.max(...list.map((s) => s.count)) || 1;
-    const byCount = [...list].sort((a, b) => b.count - a.count || a.n - b.n);
-    const most = byCount[0], least = byCount[byCount.length - 1];
-    const ordered = statsState.sort === 'count' ? byCount : list;
-    const periodText = statsState.range === 'all'
-      ? `1회부터 ${latestRound}회까지 ${total}번의 추첨에서`
-      : `최근 ${total}회(${from}~${latestRound}회) 동안`;
-    $('#summary').replaceChildren(
-      `${periodText} 가장 많이 나온 번호는 `,
-      Object.assign(document.createElement('strong'), { textContent: `${most.n}번(${most.count}회)` }),
-      ', 가장 적게 나온 번호는 ',
-      Object.assign(document.createElement('strong'), { textContent: `${least.n}번(${least.count}회)` }),
-      '이에요.'
-    );
-    freqEl.replaceChildren(...ordered.map((s) => {
-      const li = document.createElement('li');
-      li.tabIndex = 0;
-      li.setAttribute('aria-label', `${s.n}번, ${s.count}회`);
-      const track = document.createElement('div');
-      track.className = 'bar-track';
-      const bar = document.createElement('div');
-      bar.className = 'bar';
-      bar.style.width = (s.count / max * 100) + '%';
-      track.appendChild(bar);
-      const count = document.createElement('span');
-      count.className = 'count';
-      count.textContent = `${s.count}회`;
-      li.append(makeBall(s.n), track, count);
-      li._info = { ...s, total, latestRound };
-      return li;
-    }));
-  }
-
-  function showTip(li, x, y) {
-    const s = li._info;
-    const pct = (s.count / s.total * 100).toFixed(1);
-    tipEl.replaceChildren(
-      Object.assign(document.createElement('strong'), { textContent: `${s.count}회` }),
-      document.createTextNode(`${s.n}번이 ${s.total}번의 추첨 중 ${pct}%에서 나왔어요.`),
-      document.createElement('br'),
-      Object.assign(document.createElement('span'), {
-        textContent: s.last
-          ? `마지막으로 나온 회차: ${s.last}회${s.last === s.latestRound ? ' (이번 회차)' : ` (${s.latestRound - s.last}회 전)`}`
-          : '이 기간에는 한 번도 안 나왔어요.',
-      })
-    );
-    tipEl.hidden = false;
-    const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
-    tipEl.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x + 14)) + 'px';
-    tipEl.style.top = (y - h - 12 < 8 ? y + 18 : y - h - 12) + 'px';
-  }
-  const hideTip = () => { tipEl.hidden = true; };
-
-  function setupStats() {
-    if (!DATA || !Array.isArray(DATA.draws) || !DATA.draws.length) {
-      $('#stats').querySelectorAll('.latest, .filters, .summary, .freq').forEach((el) => el.remove());
-      const p = document.createElement('p');
-      p.className = 'stats-error';
-      p.textContent = '통계 데이터를 불러오지 못했어요. lotto-data.js 파일이 index.html과 같은 폴더에 있는지 확인해 주세요.';
-      $('#statsIntro').after(p);
-      return;
-    }
-    $('#statsIntro').textContent = '지금까지 각 번호가 당첨번호로 몇 번 나왔는지 보여 줘요. 매주 토요일 추첨이 끝나면 새 회차가 더해져요.';
-    renderLatest();
-    renderStats();
-    document.querySelectorAll('.seg button').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.range ? 'range' : 'sort';
-        statsState[key] = btn.dataset[key];
-        btn.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        hideTip();
-        renderStats();
-      });
-    });
-    $('#bonusChk').addEventListener('change', (e) => { statsState.bonus = e.target.checked; hideTip(); renderStats(); });
-    freqEl.addEventListener('pointermove', (e) => {
-      const li = e.target.closest('li');
-      if (li) showTip(li, e.clientX, e.clientY); else hideTip();
-    });
-    // 휴대폰에서는 손가락을 떼도 설명이 남아 있게 해요 (스크롤하면 사라져요)
-    freqEl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hideTip(); });
-    freqEl.addEventListener('focusin', (e) => {
-      const li = e.target.closest('li');
-      if (!li) return;
-      const r = li.getBoundingClientRect();
-      showTip(li, r.left + r.width / 2, r.top);
-    });
-    freqEl.addEventListener('focusout', hideTip);
-    window.addEventListener('scroll', hideTip, { passive: true });
-  }
-
-  /* ---------- 시작 ---------- */
-  drawBtn.addEventListener('click', draw);
-  quickBtn.addEventListener('click', quickFive);
-  copyBtn.addEventListener('click', copyGames);
-  clearBtn.addEventListener('click', clearGames);
-  renderSlip();
-  setupStats();
-})();
-</script>
+<noscript><p style="text-align:center">사주를 계산하려면 자바스크립트를 켜 주세요.</p></noscript>
+<script src="saju/terms.js" defer></script>
+<script src="saju/engine.js" defer></script>
+<script src="saju/texts.js" defer></script>
+<script src="saju/app.js" defer></script>
 </body>
 </html>
