@@ -1,4 +1,4 @@
-// 회차별 당첨번호 페이지 만들기
+﻿// 회차별 당첨번호 페이지 만들기
 // 실행: node build.js
 // lotto-data.js 를 읽어서 round 폴더(회차별 페이지, 전체 목록)와 sitemap.xml, robots.txt 를 만들어요.
 
@@ -45,7 +45,8 @@ const RANKS = [
 
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">`;
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">`;
+const SITE_NAME = '복도령의 사주카페';
 
 function head({ title, description, url }) {
   return `<!doctype html>
@@ -60,14 +61,14 @@ function head({ title, description, url }) {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${url}">
-<meta name="theme-color" content="#B3123A">
+<meta name="theme-color" content="#1C2142">
 ${FONTS}
 <link rel="stylesheet" href="../assets/round.css">
 </head>
 <body>
 <header class="top">
-  <a class="home" href="../index.html">로또 번호 추첨기</a>
-  <nav><a href="index.html">회차별 당첨번호</a><a href="${latest[0]}.html">최신 회차</a></nav>
+  <a class="home" href="../index.html"><span class="seal" aria-hidden="true">福</span>${SITE_NAME}</a>
+  <nav><a href="../index.html">로또 점지</a><a href="index.html">회차별 당첨번호</a></nav>
 </header>`;
 }
 
@@ -107,7 +108,7 @@ function roundPage(d, cumulative) {
   }).join('\n          ');
 
   return `${head({
-    title: `로또 ${round}회 당첨번호 (${korDate(date)}) | 로또 번호 추첨기`,
+    title: `로또 ${round}회 당첨번호 (${korDate(date)}) | ${SITE_NAME}`,
     description: `로또 6/45 ${round}회(${korDate(date)} 추첨) 당첨번호는 ${n.join(', ')}, 보너스 번호는 ${bonus}이에요. ${firstText}`,
     url: `${SITE_URL}/round/${round}`,
   })}
@@ -146,7 +147,7 @@ function roundPage(d, cumulative) {
   </ul>
   <p class="note">보너스 번호는 빼고 셌어요. 과거에 많이 나온 번호라고 다음에 더 잘 나오는 건 아니에요.</p>
 
-  <a class="cta" href="../index.html">추첨기로 내 번호 뽑아 보기</a>
+  <a class="cta" href="../index.html">복도령에게 내 번호 점지받기</a>
 
   <nav class="pager" aria-label="회차 이동">${prev}${next}</nav>
 </main>
@@ -182,7 +183,7 @@ ${rows}
   }).join('\n\n  ');
 
   return `${head({
-    title: `로또 회차별 당첨번호 전체 목록 (1~${latest[0]}회) | 로또 번호 추첨기`,
+    title: `로또 회차별 당첨번호 전체 목록 (1~${latest[0]}회) | ${SITE_NAME}`,
     description: `로또 6/45 1회부터 최신 ${latest[0]}회까지 모든 회차의 당첨번호, 보너스 번호, 1등 당첨금을 한눈에 볼 수 있어요.`,
     url: `${SITE_URL}/round/`,
   })}

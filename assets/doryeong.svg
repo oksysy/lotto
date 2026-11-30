@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" role="img" aria-labelledby="dTitle">
+  <title id="dTitle">산통을 든 복도령</title>
+  <defs>
+    <radialGradient id="dMoon" cx="50%" cy="45%" r="50%">
+      <stop offset="0" stop-color="#F8E6B0"/>
+      <stop offset=".7" stop-color="#E9C46E"/>
+      <stop offset="1" stop-color="#D8AA4F"/>
+    </radialGradient>
+    <radialGradient id="dGlow" cx="50%" cy="50%" r="50%">
+      <stop offset=".62" stop-color="#E9C46E" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#E9C46E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dSkin" cx="42%" cy="36%" r="72%">
+      <stop offset="0" stop-color="#F9E3CE"/>
+      <stop offset=".68" stop-color="#F0CDAF"/>
+      <stop offset="1" stop-color="#E0B08E"/>
+    </radialGradient>
+    <linearGradient id="dCap" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3A3F55"/>
+      <stop offset=".45" stop-color="#181920"/>
+      <stop offset="1" stop-color="#0D0E13"/>
+    </linearGradient>
+    <linearGradient id="dRobe" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F8F3EA"/>
+      <stop offset="1" stop-color="#D9CDB9"/>
+    </linearGradient>
+    <linearGradient id="dCollar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#36487F"/>
+      <stop offset="1" stop-color="#202D56"/>
+    </linearGradient>
+    <linearGradient id="dBamboo" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#93692C"/>
+      <stop offset=".32" stop-color="#DDB96B"/>
+      <stop offset=".6" stop-color="#C69A47"/>
+      <stop offset="1" stop-color="#86602A"/>
+    </linearGradient>
+    <radialGradient id="dIris" cx="45%" cy="38%" r="62%">
+      <stop offset="0" stop-color="#6A4A38"/>
+      <stop offset="1" stop-color="#1B120E"/>
+    </radialGradient>
+    <clipPath id="dEyeL"><path d="M161 213 C167 204 185 203 192 211 C186 219 168 220 161 213 Z"/></clipPath>
+    <clipPath id="dEyeR"><path d="M239 213 C233 204 215 203 208 211 C214 219 232 220 239 213 Z"/></clipPath>
+  </defs>
+
+  <!-- 보름달 -->
+  <circle cx="200" cy="190" r="176" fill="url(#dGlow)"/>
+  <circle cx="200" cy="190" r="134" fill="url(#dMoon)"/>
+  <g fill="#D3A54F" opacity=".32">
+    <circle cx="138" cy="138" r="15"/>
+    <circle cx="264" cy="116" r="9"/>
+    <circle cx="286" cy="232" r="13"/>
+    <circle cx="118" cy="232" r="7"/>
+  </g>
+
+  <!-- 구름 -->
+  <g fill="#2C356A">
+    <path d="M18 318 C30 300 58 300 68 314 C78 302 104 304 110 322 C124 322 132 332 130 342 C128 350 120 352 112 350 C90 356 40 356 20 350 C8 346 6 326 18 318 Z"/>
+    <path d="M382 306 C370 290 344 292 336 306 C326 296 302 300 298 316 C284 318 278 330 282 338 C286 346 296 348 304 346 C326 352 364 352 382 346 C396 342 398 314 382 306 Z"/>
+  </g>
+
+  <!-- 복건 끈 -->
+  <path d="M140 192 C133 232 134 266 141 306 L148 305 C143 266 142 232 147 194 Z" fill="#14151C"/>
+  <path d="M260 192 C267 232 266 266 259 306 L252 305 C257 266 258 232 253 194 Z" fill="#14151C"/>
+
+  <!-- 도포 -->
+  <path d="M36 440 C44 372 94 334 160 322 L240 322 C306 334 356 372 364 440 Z" fill="url(#dRobe)"/>
+  <path d="M96 404 C108 384 124 370 148 360" fill="none" stroke="#CDBFA8" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M304 404 C292 384 276 370 252 360" fill="none" stroke="#CDBFA8" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- 목 -->
+  <path d="M182 262 L218 262 L222 326 L178 326 Z" fill="#E7BD9C"/>
+  <path d="M182 274 Q200 294 218 274 L218 262 L182 262 Z" fill="#C9977A" opacity=".55"/>
+
+  <!-- 깃과 동정 -->
+  <path d="M162 320 L203 408 L240 320 L260 328 L205 438 L142 328 Z" fill="url(#dCollar)"/>
+  <path d="M166 322 L203 400 L237 322" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- 귀 -->
+  <path d="M146 196 C134 192 130 214 136 226 C140 234 148 234 150 228 Z" fill="#EDC4A4"/>
+  <path d="M142 205 C139 211 140 218 144 222" fill="none" stroke="#C9977A" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M254 196 C266 192 270 214 264 226 C260 234 252 234 250 228 Z" fill="#EDC4A4"/>
+  <path d="M258 205 C261 211 260 218 256 222" fill="none" stroke="#C9977A" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- 얼굴 -->
+  <path d="M146 196 C146 160 170 142 200 142 C230 142 254 160 254 196 C254 234 240 262 219 277 Q200 289 181 277 C160 262 146 234 146 196 Z" fill="url(#dSkin)"/>
+  <path d="M150 228 C156 252 168 268 181 277 Q200 289 219 277 C232 268 244 252 250 228 C244 254 226 273 200 275 C174 273 156 254 150 228 Z" fill="#D29F80" opacity=".35"/>
+
+  <!-- 복건 -->
+  <path d="M134 188 C128 140 148 98 184 82 L200 72 L216 82 C252 98 272 140 266 188 C248 174 226 168 200 168 C174 168 152 174 134 188 Z" fill="url(#dCap)"/>
+  <path d="M200 74 C193 100 191 128 195 156" fill="none" stroke="#08090D" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M176 92 C166 112 162 134 165 156" fill="none" stroke="#08090D" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
+  <path d="M226 94 C236 114 240 134 237 156" fill="none" stroke="#08090D" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
+  <path d="M150 142 C158 116 172 100 188 91" fill="none" stroke="#5A607E" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <path d="M132 190 C150 172 174 164 200 164 C226 164 250 172 268 190 L268 178 C250 160 226 152 200 152 C174 152 150 160 132 178 Z" fill="#23252F"/>
+  <path d="M134 180 C152 163 175 156 200 156 C225 156 248 163 266 180" fill="none" stroke="#454A62" stroke-width="1.6"/>
+
+  <!-- 눈썹 -->
+  <path d="M159 196 C169 189 183 187 194 190 L193.5 194.5 C183 192.5 170 194 160.5 200 Z" fill="#1B1B22"/>
+  <path d="M241 196 C231 189 217 187 206 190 L206.5 194.5 C217 192.5 230 194 239.5 200 Z" fill="#1B1B22"/>
+
+  <!-- 눈 -->
+  <path d="M161 213 C167 204 185 203 192 211 C186 219 168 220 161 213 Z" fill="#FBF7F1"/>
+  <g clip-path="url(#dEyeL)">
+    <circle cx="177" cy="211" r="7.2" fill="url(#dIris)"/>
+    <circle cx="177" cy="211" r="3" fill="#0B0705"/>
+  </g>
+  <circle cx="179.6" cy="208.4" r="1.9" fill="#FFFFFF"/>
+  <path d="M158 214 L161 212.5 C167 203 186 202 193 211" fill="none" stroke="#1B1B22" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M165 204.5 C172 199.5 184 199.5 190 205" fill="none" stroke="#C9987A" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M167 217 C173 220 182 220 188 216" fill="none" stroke="#C9987A" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+
+  <path d="M239 213 C233 204 215 203 208 211 C214 219 232 220 239 213 Z" fill="#FBF7F1"/>
+  <g clip-path="url(#dEyeR)">
+    <circle cx="223" cy="211" r="7.2" fill="url(#dIris)"/>
+    <circle cx="223" cy="211" r="3" fill="#0B0705"/>
+  </g>
+  <circle cx="225.6" cy="208.4" r="1.9" fill="#FFFFFF"/>
+  <path d="M242 214 L239 212.5 C233 203 214 202 207 211" fill="none" stroke="#1B1B22" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M235 204.5 C228 199.5 216 199.5 210 205" fill="none" stroke="#C9987A" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M233 217 C227 220 218 220 212 216" fill="none" stroke="#C9987A" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+
+  <!-- 코, 볼, 입 -->
+  <path d="M203 224 C204 234 205 240 206 245" fill="none" stroke="#E0B08E" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <path d="M201 222 C200 233 197 241 195 245 Q200 249 206 245.5" fill="none" stroke="#BF8B6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="165" cy="238" rx="11" ry="6" fill="#EE9F8A" opacity=".18"/>
+  <ellipse cx="235" cy="238" rx="11" ry="6" fill="#EE9F8A" opacity=".18"/>
+  <path d="M188 261 Q200 266.5 212 261" fill="none" stroke="#9E5546" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M193 267.5 Q200 270.5 207 267.5" fill="none" stroke="#D99C86" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+
+  <!-- 소매 -->
+  <path d="M48 440 C60 404 98 378 150 372 C166 371 176 378 178 392 L180 440 Z" fill="url(#dRobe)"/>
+  <path d="M150 372 C166 371 176 378 178 392 L180 440 L167 440 L165 397 C163 388 158 384 150 384 Z" fill="#2B3A67"/>
+  <path d="M352 440 C340 404 302 378 250 372 C234 371 224 378 222 392 L220 440 Z" fill="url(#dRobe)"/>
+  <path d="M250 372 C234 371 224 378 222 392 L220 440 L233 440 L235 397 C237 388 242 384 250 384 Z" fill="#2B3A67"/>
+
+  <!-- 산통 -->
+  <g id="santong">
+    <ellipse id="tubeTop" cx="200" cy="322" rx="23" ry="6" fill="#4A3414"/>
+    <g stroke-linecap="round">
+      <path d="M186 330 L176 290" stroke="#E6CC92" stroke-width="4.5"/>
+      <path d="M193 330 L189 282" stroke="#EFD9A6" stroke-width="4.5"/>
+      <path d="M201 330 L201 278" stroke="#E6CC92" stroke-width="4.5"/>
+      <path d="M209 330 L213 283" stroke="#EFD9A6" stroke-width="4.5"/>
+      <path d="M216 330 L225 292" stroke="#E6CC92" stroke-width="4.5"/>
+    </g>
+    <g stroke="#3A2A1A" stroke-width="1.4" stroke-linecap="round">
+      <path d="M175 295 L179.5 294 M176.2 299 L180.6 298"/>
+      <path d="M187.8 287 L192.3 286.6 M188.2 291 L192.6 290.7"/>
+      <path d="M198.8 283 L203.2 283 M198.8 287 L203.2 287"/>
+      <path d="M210.3 288 L214.6 288.4 M209.9 292 L214.2 292.3"/>
+      <path d="M221 297.5 L225.4 298.5"/>
+    </g>
+    <path d="M177 322 Q200 330 223 322 L221 438 L179 438 Z" fill="url(#dBamboo)"/>
+    <path d="M177 322 Q200 314 223 322" fill="none" stroke="#B48A3F" stroke-width="2"/>
+    <path d="M177 322 Q200 330 223 322" fill="none" stroke="#EAD08F" stroke-width="2.5"/>
+    <path d="M178 362 Q200 368 222 362" fill="none" stroke="#8A632A" stroke-width="3"/>
+    <path d="M178 376 Q200 384 222 376" fill="none" stroke="#B8352B" stroke-width="4"/>
+    <rect x="193" y="388" width="14" height="30" rx="1.5" fill="#EFCB55"/>
+    <path d="M200 392 L200 414 M196 397 L204 397 M196 406 L204 406" stroke="#B8352B" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- 손 -->
+    <path d="M172 384 C182 377 196 379 201 388 C203 396 197 405 186 405 C177 405 169 399 169 392 Z" fill="#EFC8A8"/>
+    <path d="M182 385 L191 391 M178 391 L188 397" stroke="#C9977A" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M228 400 C218 394 204 396 199 405 C197 413 203 422 214 422 C223 422 231 416 231 409 Z" fill="#EFC8A8"/>
+    <path d="M218 402 L209 408 M222 408 L212 414" stroke="#C9977A" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- 별 -->
+  <g fill="#F6DFA0">
+    <path d="M48 96 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+    <path d="M352 70 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/>
+    <circle cx="336" cy="140" r="2"/>
+    <circle cx="70" cy="170" r="1.6"/>
+  </g>
+</svg>

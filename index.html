@@ -3,31 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>로또 번호 추첨기 | 6개 번호 무작위 뽑기</title>
-<meta name="description" content="1부터 45까지 숫자 중 6개를 무작위로 뽑는 로또 번호 추첨기. 유리 추첨기 안에서 섞인 공이 하나씩 굴러 나와요.">
-<meta name="theme-color" content="#B3123A">
+<title>복도령의 로또 점지 - 로또 번호 추첨기와 당첨번호 통계</title>
+<meta name="description" content="복도령이 산통을 흔들어 1부터 45까지 숫자 중 6개를 뽑아 드려요. 번호별 당첨 통계와 회차별 당첨번호도 볼 수 있어요.">
+<meta name="theme-color" content="#1C2142">
 <link rel="canonical" href="https://lotto-3uf.pages.dev/">
 <meta name="naver-site-verification" content="d33c05c7bba920f3bae18805ba4b7847eed67111">
 <meta name="google-site-verification" content="iluukPsOjYz7E0ADbxmdBou6IR7YC8CgV2O4QMBbpuw">
 <meta property="og:type" content="website">
-<meta property="og:title" content="로또 번호 추첨기 | 6개 번호 무작위 뽑기">
-<meta property="og:description" content="1부터 45까지 숫자 중 6개를 무작위로 뽑는 로또 번호 추첨기와 번호별 당첨 통계.">
+<meta property="og:title" content="복도령의 로또 점지">
+<meta property="og:description" content="복도령이 산통을 흔들어 로또 번호 6개를 뽑아 드려요. 번호별 당첨 통계도 함께 볼 수 있어요.">
 <meta property="og:url" content="https://lotto-3uf.pages.dev/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #FFF4F6;
-    --ink: #B3123A;
-    --ink-deep: #8E0C2D;
-    --ink-soft: #EFB7C6;
-    --text: #2A2530;
-    --muted: #75656E;
-    --big: clamp(36px, 11vw, 50px);
-    --gap: clamp(5px, 1.6vw, 9px);
-    --dome: min(74vw, 330px);
+    --night: #1C2142;
+    --night-2: #252C56;
+    --night-line: #3A4274;
+    --moon: #E7C26B;
+    --moon-soft: #F3DFA6;
+    --hanji: #F6F1E7;
+    --ink: #1E1C24;
+    --seal: #B8352B;
+    --talisman: #F0CC57;
+    --on-night: #EEE8DA;
+    --on-night-muted: #A9A8C4;
+    --muted: #6B6577;
     --row: clamp(28px, 8.4vw, 34px);
+    --slot: clamp(40px, 11.5vw, 50px);
   }
   *, *::before, *::after { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -36,161 +40,184 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background: var(--paper);
-    color: var(--text);
+    background: var(--night);
+    color: var(--on-night);
     font: 400 16px/1.6 "IBM Plex Sans KR", system-ui, sans-serif;
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
   button { font: inherit; }
-  :focus-visible { outline: 3px solid #1D4AA0; outline-offset: 3px; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--moon); outline-offset: 3px; }
+
+  /* 머리 */
+  .site-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 14px 20px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand-seal {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--seal);
+    border-radius: 4px;
+    background: var(--seal);
+    color: var(--hanji);
+    font-family: "Song Myung", serif;
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+  .brand-name { font-family: "Song Myung", serif; font-size: 1.2rem; color: var(--on-night); }
+  .site-nav { display: flex; gap: 16px; font-size: .9375rem; font-weight: 600; }
+  .site-nav a { text-decoration: none; color: var(--on-night-muted); }
+  .site-nav a[aria-current="page"] { color: var(--moon); }
+  .site-nav a:hover { color: var(--on-night); }
 
   .page {
     flex: 1;
     width: 100%;
     max-width: 1040px;
     margin: 0 auto;
-    padding: 28px 20px 24px;
+    padding: 12px 20px 24px;
     display: grid;
-    gap: 32px;
+    gap: 36px;
   }
-  @media (min-width: 880px) {
-    .page {
-      grid-template-columns: 1fr 380px;
-      align-items: start;
-      gap: 40px 64px;
-      padding-top: 56px;
-    }
-    .masthead { grid-column: 1 / -1; }
+  @media (min-width: 900px) {
+    .page { grid-template-columns: 1fr 380px; align-items: start; gap: 40px 64px; padding-top: 28px; }
+    .intro { grid-column: 1 / -1; }
   }
 
-  /* 제목 */
-  .masthead { text-align: center; }
+  .intro { text-align: center; }
   h1 {
     margin: 0;
-    font-family: "Black Han Sans", sans-serif;
+    font-family: "Song Myung", serif;
     font-weight: 400;
-    font-size: clamp(2.4rem, 9vw, 3.6rem);
-    line-height: 1.05;
-    color: var(--ink);
+    font-size: clamp(2.3rem, 9vw, 3.6rem);
+    line-height: 1.15;
+    color: var(--moon-soft);
   }
-  .masthead p { margin: .5rem 0 0; font-size: 1.0625rem; color: var(--muted); }
+  .intro p { margin: .6rem auto 0; max-width: 30em; color: var(--on-night-muted); font-size: 1.0625rem; }
 
-  /* 추첨기 */
-  .machine { display: flex; flex-direction: column; align-items: center; gap: 28px; }
-  .stage { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; }
-  .dome-wrap { position: relative; width: var(--dome); aspect-ratio: 1; }
-  .dome {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    overflow: hidden;
-    background: radial-gradient(circle at 50% 58%, rgba(255,255,255,.7), rgba(234,241,250,.65) 62%, rgba(198,213,233,.75));
-    border: 3px solid #fff;
-    box-shadow:
-      0 0 0 2px var(--ink-soft),
-      inset 0 -20px 34px rgba(110,130,165,.22),
-      0 22px 34px -20px rgba(179,18,58,.5);
-  }
-  .glare {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    border-radius: 50%;
-    pointer-events: none;
+  /* 점지 무대 */
+  .stage { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .doryeong { display: block; width: min(84vw, 380px); height: auto; overflow: visible; }
+  #santong { transform-box: fill-box; transform-origin: 50% 85%; }
+
+  .talisman {
+    position: relative;
+    width: min(100%, 420px);
+    margin-top: -18px;
+    padding: 16px 16px 18px;
     background:
-      radial-gradient(ellipse 30% 17% at 31% 19%, rgba(255,255,255,.95), transparent 70%),
-      radial-gradient(ellipse 7% 5% at 71% 17%, rgba(255,255,255,.85), transparent 70%);
+      repeating-linear-gradient(92deg, rgba(150,110,20,.05) 0 2px, transparent 2px 9px),
+      linear-gradient(180deg, #F4D46A, var(--talisman));
+    border-radius: 3px;
+    box-shadow: 0 18px 30px -18px rgba(0,0,0,.7);
+    color: var(--seal);
   }
-  .collar {
+  .talisman::before {
+    content: "";
     position: absolute;
-    left: 50%;
-    bottom: -6px;
-    z-index: 3;
-    width: calc(var(--big) + 34px);
-    height: 22px;
-    transform: translateX(-50%);
-    background: var(--ink);
-    border-radius: 8px 8px 4px 4px;
+    inset: 7px;
+    border: 2px solid rgba(184,53,43,.75);
+    outline: 1px solid rgba(184,53,43,.45);
+    outline-offset: 3px;
+    pointer-events: none;
   }
-  .chute {
-    width: calc(var(--big) + 10px);
-    height: 30px;
-    background: linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,.85) 40%, rgba(255,255,255,.35));
-    border-left: 2px solid var(--ink-soft);
-    border-right: 2px solid var(--ink-soft);
+  .talisman-title {
+    margin: 0 0 12px;
+    text-align: center;
+    font-family: "Song Myung", serif;
+    font-size: 1.05rem;
+    color: var(--seal);
   }
-  .tray {
-    display: flex;
-    gap: var(--gap);
-    padding: 8px;
-    background: var(--ink);
-    border-radius: calc(var(--big) / 2 + 8px);
-    box-shadow: 0 12px 22px -14px rgba(179,18,58,.7);
-  }
+  .slots { display: flex; justify-content: center; gap: clamp(4px, 1.6vw, 10px); }
   .slot {
-    width: var(--big);
-    height: var(--big);
+    display: grid;
+    place-items: center;
+    width: var(--slot);
+    height: var(--slot);
+    border: 2px dashed rgba(184,53,43,.45);
     border-radius: 50%;
-    background: var(--ink-deep);
-    box-shadow: inset 0 3px 6px rgba(0,0,0,.35);
+    font-family: "Song Myung", serif;
+    font-size: calc(var(--slot) * .52);
+    line-height: 1;
+    color: #A3241B;
   }
+  .slot.filled { border-style: solid; border-color: rgba(184,53,43,.8); background: rgba(255,250,230,.35); }
+  .slot span { display: block; }
+  .seal {
+    position: absolute;
+    right: 14px;
+    top: 10px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 2.5px solid var(--seal);
+    border-radius: 6px;
+    color: var(--seal);
+    font-family: "Song Myung", serif;
+    font-size: 1.5rem;
+    line-height: 1;
+    opacity: 0;
+    transform: rotate(-6deg);
+  }
+  .talisman.done .seal { opacity: .9; }
 
-  /* 공 */
-  .ball {
+  .grain {
     position: absolute;
     left: 0;
     top: 0;
-    display: grid;
-    place-items: center;
+    width: 5px;
+    height: 3px;
     border-radius: 50%;
-    background:
-      radial-gradient(circle at 34% 27%, rgba(255,255,255,.85), rgba(255,255,255,0) 34%),
-      radial-gradient(circle at 50% 45%, var(--c) 58%, var(--cd));
-    box-shadow: inset -2px -3px 5px rgba(0,0,0,.18);
-    user-select: none;
-    will-change: transform;
+    background: #FBF6E9;
+    pointer-events: none;
+    z-index: 5;
   }
-  .ball span {
-    display: grid;
-    place-items: center;
-    width: 62%;
-    height: 62%;
-    border-radius: 50%;
-    background: #fff;
-    color: var(--cd);
-    font-family: "Black Han Sans", sans-serif;
+  .stick {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 6;
+    display: flex;
+    justify-content: center;
+    width: 18px;
+    height: 96px;
+    padding-top: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #C9A45A, #F0DAA4 45%, #D7B46C);
+    box-shadow: 0 4px 10px rgba(0,0,0,.35);
+    pointer-events: none;
+  }
+  .stick span {
+    writing-mode: vertical-rl;
+    font-family: "Song Myung", serif;
+    font-size: 17px;
     line-height: 1;
+    color: var(--seal);
   }
-  .c1 { --c: #FBC400; --cd: #8A6600; }
-  .c2 { --c: #3F7FE0; --cd: #1D4AA0; }
-  .c3 { --c: #F0503F; --cd: #B0261A; }
-  .c4 { --c: #9AA0A8; --cd: #545961; }
-  .c5 { --c: #43B460; --cd: #1F7536; }
-
-  .dome .ball { width: var(--mini, 24px); height: var(--mini, 24px); }
-  .dome .ball span { font-size: calc(var(--mini, 24px) * .38); }
-  .ball.big { z-index: 4; }
-  .ball.big span, .slot .ball span { font-size: calc(var(--big) * .38); }
-  .slot .ball { position: relative; width: 100%; height: 100%; }
 
   /* 버튼 */
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    max-width: 420px;
-  }
+  .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; max-width: 420px; margin-top: 24px; }
   .btn {
     flex: 1 1 180px;
     min-height: 54px;
     padding: 14px 20px;
-    border: 2px solid var(--ink);
-    border-radius: 14px;
-    background: #fff;
-    color: var(--ink);
+    border: 1.5px solid var(--night-line);
+    border-radius: 12px;
+    background: var(--night-2);
+    color: var(--on-night);
     font-weight: 600;
     font-size: 1.0625rem;
     line-height: 1.2;
@@ -199,22 +226,51 @@
   }
   .btn.primary {
     flex-basis: 100%;
-    background: var(--ink);
-    color: #fff;
-    font-family: "Black Han Sans", sans-serif;
+    border-color: var(--moon);
+    background: var(--moon);
+    color: var(--night);
+    font-family: "Song Myung", serif;
     font-weight: 400;
-    font-size: 1.4rem;
+    font-size: 1.45rem;
   }
   .btn:active:not(:disabled) { transform: translateY(1px); }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
 
-  /* 로또 용지처럼 생긴 번호 목록 */
-  .slip {
-    background: #fff;
-    border: 2px solid var(--ink);
-    border-radius: 6px;
-    padding: 16px 16px 14px;
+  /* 공 모양 번호 (목록과 통계용) */
+  .ball {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--row);
+    height: var(--row);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 27%, rgba(255,255,255,.85), rgba(255,255,255,0) 34%),
+      radial-gradient(circle at 50% 45%, var(--c) 58%, var(--cd));
+    box-shadow: inset -2px -3px 5px rgba(0,0,0,.18);
+    user-select: none;
   }
+  .ball span {
+    display: grid;
+    place-items: center;
+    width: 64%;
+    height: 64%;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--cd);
+    font-weight: 600;
+    font-size: calc(var(--row) * .36);
+    line-height: 1;
+  }
+  .c1 { --c: #FBC400; --cd: #8A6600; }
+  .c2 { --c: #3F7FE0; --cd: #1D4AA0; }
+  .c3 { --c: #F0503F; --cd: #B0261A; }
+  .c4 { --c: #9AA0A8; --cd: #545961; }
+  .c5 { --c: #43B460; --cd: #1F7536; }
+
+  /* 한지 카드 */
+  .paper { background: var(--hanji); color: var(--ink); border-radius: 6px; }
+  .slip { padding: 16px 16px 14px; }
   .slip-head {
     display: flex;
     align-items: center;
@@ -223,18 +279,18 @@
     padding-bottom: 12px;
     border-bottom: 2px solid var(--ink);
   }
-  .slip h2 {
+  .slip h2, .stats h2, .promo h2 {
     margin: 0;
-    font-family: "Black Han Sans", sans-serif;
+    font-family: "Song Myung", serif;
     font-weight: 400;
-    font-size: 1.5rem;
-    color: var(--ink);
+    line-height: 1.2;
   }
+  .slip h2 { font-size: 1.5rem; }
   .tools { display: flex; gap: 6px; }
   .mini-btn {
     min-height: 40px;
     padding: 6px 12px;
-    border: 1.5px solid var(--ink-soft);
+    border: 1.5px solid #CFC6B5;
     border-radius: 8px;
     background: #fff;
     color: var(--ink);
@@ -244,49 +300,30 @@
   }
   .mini-btn:disabled { opacity: .4; cursor: not-allowed; }
   .rows { list-style: none; margin: 0; padding: 0; }
-  .rows li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 4px;
-    border-bottom: 1px dashed var(--ink-soft);
-  }
+  .rows li { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px dashed #D3C9B6; }
   .rows li.fresh { animation: fresh 1.4s ease-out; }
-  @keyframes fresh { from { background: #FDE1E9; } to { background: transparent; } }
+  @keyframes fresh { from { background: #F7E4A8; } to { background: transparent; } }
   .tag {
     flex: none;
     display: grid;
     place-items: center;
     width: 30px;
     height: 34px;
-    border: 1.5px solid var(--ink);
+    border: 1.5px solid var(--seal);
     border-radius: 3px;
-    color: var(--ink);
-    font-family: "Black Han Sans", sans-serif;
+    color: var(--seal);
+    font-family: "Song Myung", serif;
     font-size: 1.1rem;
   }
   .row-balls { display: flex; flex-wrap: wrap; gap: 6px; }
-  .row-balls .ball { position: static; width: var(--row); height: var(--row); }
-  .row-balls .ball span { font-size: calc(var(--row) * .4); }
   .empty { margin: 16px 0 4px; color: var(--muted); }
   .note { margin: 10px 0 0; font-size: .875rem; color: var(--muted); }
 
-  /* 당첨번호 통계 */
-  .stats {
-    grid-column: 1 / -1;
-    padding-top: 28px;
-    border-top: 2px solid var(--ink);
-  }
-  .stats h2 {
-    margin: 0;
-    font-family: "Black Han Sans", sans-serif;
-    font-weight: 400;
-    font-size: clamp(1.8rem, 6vw, 2.4rem);
-    line-height: 1.15;
-    color: var(--ink);
-  }
-  .stats-intro { margin: .4rem 0 0; color: var(--muted); }
-
+  /* 통계 */
+  .stats { grid-column: 1 / -1; padding: 24px 18px; }
+  @media (min-width: 700px) { .stats { padding: 32px 32px; } }
+  .stats h2 { font-size: clamp(1.8rem, 6vw, 2.3rem); color: var(--ink); }
+  .stats-intro { margin: .4rem 0 0; color: var(--muted); max-width: 40em; }
   .latest {
     display: flex;
     flex-wrap: wrap;
@@ -295,57 +332,35 @@
     margin-top: 22px;
     padding: 16px;
     background: #fff;
-    border: 2px solid var(--ink);
+    border: 1.5px solid #DDD3C0;
     border-radius: 6px;
   }
   .latest h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
   .latest h3 small { display: block; font-weight: 400; font-size: .875rem; color: var(--muted); }
   .latest-balls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .latest-balls .ball { position: static; width: var(--row); height: var(--row); }
-  .latest-balls .ball span { font-size: calc(var(--row) * .4); }
   .latest-balls .plus { color: var(--muted); font-weight: 600; padding: 0 2px; }
   .latest-links { display: flex; flex-wrap: wrap; gap: 4px 16px; width: 100%; font-weight: 600; font-size: .9375rem; }
-  .latest-links a { color: var(--ink); }
+  .latest-links a { color: var(--seal); }
 
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 18px;
-    margin-top: 22px;
-  }
-  .seg {
-    display: inline-flex;
-    padding: 3px;
-    border: 1.5px solid var(--ink-soft);
-    border-radius: 10px;
-    background: #fff;
-  }
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 22px; }
+  .seg { display: inline-flex; padding: 3px; border: 1.5px solid #D3C9B6; border-radius: 10px; background: #fff; }
   .seg button {
     min-height: 38px;
     padding: 6px 12px;
     border: 0;
     border-radius: 7px;
     background: transparent;
-    color: var(--text);
+    color: var(--ink);
     font-size: .9375rem;
     cursor: pointer;
   }
-  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 600; }
+  .seg button[aria-pressed="true"] { background: var(--night); color: var(--on-night); font-weight: 600; }
   .check { display: inline-flex; align-items: center; gap: 8px; font-size: .9375rem; cursor: pointer; }
-  .check input { width: 18px; height: 18px; accent-color: var(--ink); }
-
+  .check input { width: 18px; height: 18px; accent-color: var(--night); }
   .summary { margin: 18px 0 0; max-width: 40em; }
   .summary strong { font-weight: 600; }
 
-  .freq {
-    list-style: none;
-    margin: 18px 0 0;
-    padding: 0;
-    columns: 1;
-    column-gap: 40px;
-    font-variant-numeric: tabular-nums;
-  }
+  .freq { list-style: none; margin: 18px 0 0; padding: 0; columns: 1; column-gap: 40px; font-variant-numeric: tabular-nums; }
   @media (min-width: 600px) { .freq { columns: 2; } }
   @media (min-width: 960px) { .freq { columns: 3; } }
   .freq li {
@@ -359,15 +374,14 @@
     cursor: default;
     outline-offset: 0;
   }
-  .freq li:hover, .freq li:focus-visible { background: #FDE7EE; }
-  .freq .ball { position: static; width: 28px; height: 28px; }
-  .freq .ball span { font-size: 11px; }
-  .bar-track { height: 14px; border-left: 1px solid #E6CBD3; }
-  .bar { height: 100%; background: var(--ink); border-radius: 0 4px 4px 0; }
-  .freq li:hover .bar, .freq li:focus-visible .bar { background: #D2264F; }
+  .freq li:hover, .freq li:focus-visible { background: #ECE3D1; }
+  .freq .ball { --row: 28px; }
+  .bar-track { height: 14px; border-left: 1px solid #CFC6B5; }
+  .bar { height: 100%; background: #2B3A67; border-radius: 0 4px 4px 0; }
+  .freq li:hover .bar, .freq li:focus-visible .bar { background: #4A5C96; }
   .count { text-align: right; font-size: .9375rem; }
   .stats-note { margin: 16px 0 0; font-size: .875rem; color: var(--muted); }
-  .stats-error { margin-top: 18px; color: var(--ink); }
+  .stats-error { margin-top: 18px; color: var(--seal); }
 
   .tip {
     position: fixed;
@@ -375,9 +389,10 @@
     max-width: 240px;
     padding: 10px 12px;
     background: #fff;
-    border: 1px solid #E6CBD3;
+    color: var(--ink);
+    border: 1px solid #DDD3C0;
     border-radius: 8px;
-    box-shadow: 0 8px 20px -10px rgba(42,37,48,.35);
+    box-shadow: 0 8px 20px -10px rgba(0,0,0,.45);
     font-size: .875rem;
     line-height: 1.5;
     pointer-events: none;
@@ -385,23 +400,31 @@
   .tip strong { display: block; font-size: 1.125rem; }
   .tip span { color: var(--muted); }
 
-  footer {
-    padding: 8px 20px 32px;
-    text-align: center;
-    font-size: .875rem;
-    color: var(--muted);
+  /* 사주카페 안내 */
+  .promo {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 6px;
+    padding: 22px 20px;
+    border: 1.5px solid var(--night-line);
+    border-radius: 6px;
+    background: var(--night-2);
   }
-  footer p { margin: 0 auto; max-width: 36em; }
+  .promo h2 { font-size: 1.6rem; color: var(--moon-soft); }
+  .promo p { margin: 0; color: var(--on-night-muted); max-width: 40em; }
+
+  footer { padding: 8px 20px 32px; text-align: center; font-size: .875rem; color: var(--on-night-muted); }
+  footer p { margin: 4px auto; max-width: 36em; }
 
   .toast {
     position: fixed;
     left: 50%;
     bottom: calc(24px + env(safe-area-inset-bottom));
-    z-index: 10;
+    z-index: 30;
     padding: 12px 20px;
     border-radius: 999px;
-    background: var(--text);
-    color: #fff;
+    background: var(--hanji);
+    color: var(--ink);
     font-weight: 600;
     opacity: 0;
     pointer-events: none;
@@ -409,19 +432,10 @@
     transition: opacity .2s, transform .2s;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
   .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
-
   @media (prefers-reduced-motion: reduce) {
     .rows li.fresh { animation: none; }
     .toast { transition: none; }
@@ -429,33 +443,143 @@
 </style>
 </head>
 <body>
-<div class="page">
-  <header class="masthead">
-    <h1>로또 번호 추첨기</h1>
-    <p>1부터 45까지 숫자 중 6개를 무작위로 뽑아요.</p>
-  </header>
+<header class="site-top">
+  <a class="brand" href="./">
+    <span class="brand-seal" aria-hidden="true">福</span>
+    <span class="brand-name">복도령의 사주카페</span>
+  </a>
+  <nav class="site-nav" aria-label="메뉴">
+    <a href="./" aria-current="page">로또 점지</a>
+    <a href="round/index.html">회차별 당첨번호</a>
+  </nav>
+</header>
 
-  <main class="machine">
-    <div class="stage" id="stage">
-      <div class="dome-wrap">
-        <div class="dome" id="dome"><div class="glare"></div></div>
-        <div class="collar"></div>
-      </div>
-      <div class="chute"></div>
-      <div class="tray" id="tray" aria-hidden="true">
+<div class="page">
+  <section class="intro">
+    <h1>복도령의 로또 점지</h1>
+    <p>복도령이 산통을 흔들어 1부터 45까지 숫자 중 6개를 뽑아 드려요. 재미로 받아 가세요.</p>
+  </section>
+
+  <main class="stage" id="stage">
+    <svg class="doryeong" viewBox="0 0 400 440" aria-hidden="true">
+      <defs>
+        <radialGradient id="dMoon" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#F8E6B0"/><stop offset=".7" stop-color="#E9C46E"/><stop offset="1" stop-color="#D8AA4F"/></radialGradient>
+        <radialGradient id="dGlow" cx="50%" cy="50%" r="50%"><stop offset=".62" stop-color="#E9C46E" stop-opacity=".32"/><stop offset="1" stop-color="#E9C46E" stop-opacity="0"/></radialGradient>
+        <radialGradient id="dSkin" cx="42%" cy="36%" r="72%"><stop offset="0" stop-color="#F9E3CE"/><stop offset=".68" stop-color="#F0CDAF"/><stop offset="1" stop-color="#E0B08E"/></radialGradient>
+        <linearGradient id="dCap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3F55"/><stop offset=".45" stop-color="#181920"/><stop offset="1" stop-color="#0D0E13"/></linearGradient>
+        <linearGradient id="dRobe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8F3EA"/><stop offset="1" stop-color="#D9CDB9"/></linearGradient>
+        <linearGradient id="dCollar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36487F"/><stop offset="1" stop-color="#202D56"/></linearGradient>
+        <linearGradient id="dBamboo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#93692C"/><stop offset=".32" stop-color="#DDB96B"/><stop offset=".6" stop-color="#C69A47"/><stop offset="1" stop-color="#86602A"/></linearGradient>
+        <radialGradient id="dIris" cx="45%" cy="38%" r="62%"><stop offset="0" stop-color="#6A4A38"/><stop offset="1" stop-color="#1B120E"/></radialGradient>
+        <clipPath id="dEyeL"><path d="M161 213 C167 204 185 203 192 211 C186 219 168 220 161 213 Z"/></clipPath>
+        <clipPath id="dEyeR"><path d="M239 213 C233 204 215 203 208 211 C214 219 232 220 239 213 Z"/></clipPath>
+      </defs>
+      <circle cx="200" cy="190" r="176" fill="url(#dGlow)"/>
+      <circle cx="200" cy="190" r="134" fill="url(#dMoon)"/>
+      <g fill="#D3A54F" opacity=".32"><circle cx="138" cy="138" r="15"/><circle cx="264" cy="116" r="9"/><circle cx="286" cy="232" r="13"/><circle cx="118" cy="232" r="7"/></g>
+      <g fill="#2C356A">
+        <path d="M18 318 C30 300 58 300 68 314 C78 302 104 304 110 322 C124 322 132 332 130 342 C128 350 120 352 112 350 C90 356 40 356 20 350 C8 346 6 326 18 318 Z"/>
+        <path d="M382 306 C370 290 344 292 336 306 C326 296 302 300 298 316 C284 318 278 330 282 338 C286 346 296 348 304 346 C326 352 364 352 382 346 C396 342 398 314 382 306 Z"/>
+      </g>
+      <path d="M140 192 C133 232 134 266 141 306 L148 305 C143 266 142 232 147 194 Z" fill="#14151C"/>
+      <path d="M260 192 C267 232 266 266 259 306 L252 305 C257 266 258 232 253 194 Z" fill="#14151C"/>
+      <path d="M36 440 C44 372 94 334 160 322 L240 322 C306 334 356 372 364 440 Z" fill="url(#dRobe)"/>
+      <path d="M96 404 C108 384 124 370 148 360" fill="none" stroke="#CDBFA8" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M304 404 C292 384 276 370 252 360" fill="none" stroke="#CDBFA8" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M182 262 L218 262 L222 326 L178 326 Z" fill="#E7BD9C"/>
+      <path d="M182 274 Q200 294 218 274 L218 262 L182 262 Z" fill="#C9977A" opacity=".55"/>
+      <path d="M162 320 L203 408 L240 320 L260 328 L205 438 L142 328 Z" fill="url(#dCollar)"/>
+      <path d="M166 322 L203 400 L237 322" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M146 196 C134 192 130 214 136 226 C140 234 148 234 150 228 Z" fill="#EDC4A4"/>
+      <path d="M142 205 C139 211 140 218 144 222" fill="none" stroke="#C9977A" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M254 196 C266 192 270 214 264 226 C260 234 252 234 250 228 Z" fill="#EDC4A4"/>
+      <path d="M258 205 C261 211 260 218 256 222" fill="none" stroke="#C9977A" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M146 196 C146 160 170 142 200 142 C230 142 254 160 254 196 C254 234 240 262 219 277 Q200 289 181 277 C160 262 146 234 146 196 Z" fill="url(#dSkin)"/>
+      <path d="M150 228 C156 252 168 268 181 277 Q200 289 219 277 C232 268 244 252 250 228 C244 254 226 273 200 275 C174 273 156 254 150 228 Z" fill="#D29F80" opacity=".35"/>
+      <path d="M134 188 C128 140 148 98 184 82 L200 72 L216 82 C252 98 272 140 266 188 C248 174 226 168 200 168 C174 168 152 174 134 188 Z" fill="url(#dCap)"/>
+      <path d="M200 74 C193 100 191 128 195 156" fill="none" stroke="#08090D" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M176 92 C166 112 162 134 165 156" fill="none" stroke="#08090D" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
+      <path d="M226 94 C236 114 240 134 237 156" fill="none" stroke="#08090D" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
+      <path d="M150 142 C158 116 172 100 188 91" fill="none" stroke="#5A607E" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+      <path d="M132 190 C150 172 174 164 200 164 C226 164 250 172 268 190 L268 178 C250 160 226 152 200 152 C174 152 150 160 132 178 Z" fill="#23252F"/>
+      <path d="M134 180 C152 163 175 156 200 156 C225 156 248 163 266 180" fill="none" stroke="#454A62" stroke-width="1.6"/>
+      <path d="M159 196 C169 189 183 187 194 190 L193.5 194.5 C183 192.5 170 194 160.5 200 Z" fill="#1B1B22"/>
+      <path d="M241 196 C231 189 217 187 206 190 L206.5 194.5 C217 192.5 230 194 239.5 200 Z" fill="#1B1B22"/>
+      <path d="M161 213 C167 204 185 203 192 211 C186 219 168 220 161 213 Z" fill="#FBF7F1"/>
+      <g clip-path="url(#dEyeL)"><circle cx="177" cy="211" r="7.2" fill="url(#dIris)"/><circle cx="177" cy="211" r="3" fill="#0B0705"/></g>
+      <circle cx="179.6" cy="208.4" r="1.9" fill="#FFFFFF"/>
+      <path d="M158 214 L161 212.5 C167 203 186 202 193 211" fill="none" stroke="#1B1B22" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M165 204.5 C172 199.5 184 199.5 190 205" fill="none" stroke="#C9987A" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M167 217 C173 220 182 220 188 216" fill="none" stroke="#C9987A" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+      <path d="M239 213 C233 204 215 203 208 211 C214 219 232 220 239 213 Z" fill="#FBF7F1"/>
+      <g clip-path="url(#dEyeR)"><circle cx="223" cy="211" r="7.2" fill="url(#dIris)"/><circle cx="223" cy="211" r="3" fill="#0B0705"/></g>
+      <circle cx="225.6" cy="208.4" r="1.9" fill="#FFFFFF"/>
+      <path d="M242 214 L239 212.5 C233 203 214 202 207 211" fill="none" stroke="#1B1B22" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M235 204.5 C228 199.5 216 199.5 210 205" fill="none" stroke="#C9987A" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M233 217 C227 220 218 220 212 216" fill="none" stroke="#C9987A" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+      <path d="M203 224 C204 234 205 240 206 245" fill="none" stroke="#E0B08E" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+      <path d="M201 222 C200 233 197 241 195 245 Q200 249 206 245.5" fill="none" stroke="#BF8B6D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="165" cy="238" rx="11" ry="6" fill="#EE9F8A" opacity=".18"/>
+      <ellipse cx="235" cy="238" rx="11" ry="6" fill="#EE9F8A" opacity=".18"/>
+      <path d="M188 261 Q200 266.5 212 261" fill="none" stroke="#9E5546" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M193 267.5 Q200 270.5 207 267.5" fill="none" stroke="#D99C86" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+      <path d="M48 440 C60 404 98 378 150 372 C166 371 176 378 178 392 L180 440 Z" fill="url(#dRobe)"/>
+      <path d="M150 372 C166 371 176 378 178 392 L180 440 L167 440 L165 397 C163 388 158 384 150 384 Z" fill="#2B3A67"/>
+      <path d="M352 440 C340 404 302 378 250 372 C234 371 224 378 222 392 L220 440 Z" fill="url(#dRobe)"/>
+      <path d="M250 372 C234 371 224 378 222 392 L220 440 L233 440 L235 397 C237 388 242 384 250 384 Z" fill="#2B3A67"/>
+      <g id="santong">
+        <ellipse id="tubeTop" cx="200" cy="322" rx="23" ry="6" fill="#4A3414"/>
+        <g stroke-linecap="round">
+          <path d="M186 330 L176 290" stroke="#E6CC92" stroke-width="4.5"/>
+          <path d="M193 330 L189 282" stroke="#EFD9A6" stroke-width="4.5"/>
+          <path d="M201 330 L201 278" stroke="#E6CC92" stroke-width="4.5"/>
+          <path d="M209 330 L213 283" stroke="#EFD9A6" stroke-width="4.5"/>
+          <path d="M216 330 L225 292" stroke="#E6CC92" stroke-width="4.5"/>
+        </g>
+        <g stroke="#3A2A1A" stroke-width="1.4" stroke-linecap="round">
+          <path d="M175 295 L179.5 294 M176.2 299 L180.6 298"/>
+          <path d="M187.8 287 L192.3 286.6 M188.2 291 L192.6 290.7"/>
+          <path d="M198.8 283 L203.2 283 M198.8 287 L203.2 287"/>
+          <path d="M210.3 288 L214.6 288.4 M209.9 292 L214.2 292.3"/>
+          <path d="M221 297.5 L225.4 298.5"/>
+        </g>
+        <path d="M177 322 Q200 330 223 322 L221 438 L179 438 Z" fill="url(#dBamboo)"/>
+        <path d="M177 322 Q200 314 223 322" fill="none" stroke="#B48A3F" stroke-width="2"/>
+        <path d="M177 322 Q200 330 223 322" fill="none" stroke="#EAD08F" stroke-width="2.5"/>
+        <path d="M178 362 Q200 368 222 362" fill="none" stroke="#8A632A" stroke-width="3"/>
+        <path d="M178 376 Q200 384 222 376" fill="none" stroke="#B8352B" stroke-width="4"/>
+        <rect x="193" y="388" width="14" height="30" rx="1.5" fill="#EFCB55"/>
+        <path d="M200 392 L200 414 M196 397 L204 397 M196 406 L204 406" stroke="#B8352B" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M172 384 C182 377 196 379 201 388 C203 396 197 405 186 405 C177 405 169 399 169 392 Z" fill="#EFC8A8"/>
+        <path d="M182 385 L191 391 M178 391 L188 397" stroke="#C9977A" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M228 400 C218 394 204 396 199 405 C197 413 203 422 214 422 C223 422 231 416 231 409 Z" fill="#EFC8A8"/>
+        <path d="M218 402 L209 408 M222 408 L212 414" stroke="#C9977A" stroke-width="1.4" stroke-linecap="round"/>
+      </g>
+      <g fill="#F6DFA0">
+        <path d="M48 96 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+        <path d="M352 70 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/>
+        <circle cx="336" cy="140" r="2"/>
+        <circle cx="70" cy="170" r="1.6"/>
+      </g>
+    </svg>
+
+    <div class="talisman" id="talisman">
+      <p class="talisman-title">복도령이 점지한 번호</p>
+      <div class="slots" id="slots" aria-hidden="true">
         <div class="slot"></div><div class="slot"></div><div class="slot"></div>
         <div class="slot"></div><div class="slot"></div><div class="slot"></div>
       </div>
+      <div class="seal" id="seal" aria-hidden="true">福</div>
     </div>
 
     <div class="controls">
-      <button class="btn primary" id="drawBtn" type="button">번호 뽑기</button>
-      <button class="btn" id="quickBtn" type="button">5게임 한 번에 뽑기</button>
+      <button class="btn primary" id="drawBtn" type="button">번호 점지받기</button>
+      <button class="btn" id="quickBtn" type="button">5게임 한 번에 받기</button>
     </div>
     <p class="sr-only" id="live" aria-live="polite"></p>
   </main>
 
-  <aside class="slip" aria-labelledby="slipTitle">
+  <aside class="slip paper" aria-labelledby="slipTitle">
     <div class="slip-head">
       <h2 id="slipTitle">내 번호</h2>
       <div class="tools">
@@ -464,11 +588,11 @@
       </div>
     </div>
     <ol class="rows" id="rows"></ol>
-    <p class="empty" id="empty">아직 뽑은 번호가 없어요. 번호 뽑기를 눌러 보세요.</p>
+    <p class="empty" id="empty">아직 받은 번호가 없어요. 번호 점지받기를 눌러 보세요.</p>
     <p class="note">최근 5게임까지 이 기기에 저장돼요.</p>
   </aside>
 
-  <section class="stats" id="stats" aria-labelledby="statsTitle">
+  <section class="stats paper" id="stats" aria-labelledby="statsTitle">
     <h2 id="statsTitle">번호별 당첨 통계</h2>
     <p class="stats-intro" id="statsIntro">지금까지 각 번호가 당첨번호로 몇 번 나왔는지 보여 줘요.</p>
 
@@ -491,11 +615,17 @@
     <ol class="freq" id="freq" aria-label="번호별 당첨 횟수"></ol>
     <p class="stats-note">과거에 많이 나온 번호라고 다음에 더 잘 나오는 건 아니에요. 매 회차 모든 번호가 뽑힐 확률은 같아요.</p>
   </section>
+
+  <section class="promo" aria-labelledby="promoTitle">
+    <h2 id="promoTitle">복도령의 사주카페가 곧 문을 열어요</h2>
+    <p>생년월일과 태어난 시간으로 타고난 성향과 올해의 재물운을 풀어 드릴 예정이에요.</p>
+  </section>
 </div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
 <footer>
-  <p>번호는 매번 무작위로 뽑으며 당첨을 보장하지 않아요. 로또는 만 19세 이상만 구매할 수 있어요.</p>
+  <p>번호는 매번 무작위로 뽑으며 당첨을 보장하지 않아요. 재미로만 즐겨 주세요.</p>
+  <p>로또는 만 19세 이상만 구매할 수 있어요.</p>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
@@ -505,8 +635,11 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const stage = $('#stage');
-  const dome = $('#dome');
-  const slots = [...$('#tray').children];
+  const santong = $('#santong');
+  const tubeTop = $('#tubeTop');
+  const talisman = $('#talisman');
+  const seal = $('#seal');
+  const slots = [...$('#slots').children];
   const drawBtn = $('#drawBtn');
   const quickBtn = $('#quickBtn');
   const copyBtn = $('#copyBtn');
@@ -519,17 +652,15 @@
   const TAGS = 'ABCDE';
   const STORE_KEY = 'lotto-picks-v1';
 
-  /* ---------- 번호와 공 ---------- */
+  /* ---------- 번호 ---------- */
   const colorClass = (n) => 'c' + Math.ceil(n / 10);
-
-  function makeBall(n, extra = '') {
-    const el = document.createElement('div');
-    el.className = `ball ${colorClass(n)} ${extra}`.trim();
+  function makeBall(n) {
+    const el = document.createElement('span');
+    el.className = `ball ${colorClass(n)}`;
     el.setAttribute('aria-hidden', 'true');
     el.innerHTML = `<span>${n}</span>`;
     return el;
   }
-
   // 브라우저의 암호용 난수로 치우침 없이 뽑기
   function randInt(max) {
     const buf = new Uint32Array(1);
@@ -547,116 +678,10 @@
     return pool.slice(0, 6);
   }
 
-  /* ---------- 유리 돔 안의 공 물리 ---------- */
-  let R = 0, r = 0, balls = [];
-  let mixing = false, running = false, calm = 0, last = 0;
-
-  function measure() {
-    const oldR = R;
-    R = dome.clientWidth / 2;
-    r = Math.max(8, R * 0.085);
-    dome.style.setProperty('--mini', (r * 2) + 'px');
-    if (oldR && oldR !== R) {
-      const k = R / oldR;
-      balls.forEach((b) => { b.x *= k; b.y *= k; });
-      render();
-    }
-  }
-
-  function addBall(n, fromTop) {
-    const el = makeBall(n);
-    dome.appendChild(el);
-    balls.push({
-      n, el,
-      x: (Math.random() - 0.5) * R * 1.2,
-      y: fromTop ? -R * 0.7 + Math.random() * R * 0.4 : R * 0.15 + Math.random() * R * 0.6,
-      vx: (Math.random() - 0.5) * 2,
-      vy: 0,
-    });
-  }
-  function fillDrum(fromTop) {
-    const have = new Set(balls.map((b) => b.n));
-    for (let n = 1; n <= 45; n++) if (!have.has(n)) addBall(n, fromTop);
-  }
-  function takeBall(n) {
-    const i = balls.findIndex((b) => b.n === n);
-    if (i < 0) return;
-    balls[i].el.remove();
-    balls.splice(i, 1);
-  }
-
-  function physics(dt) {
-    const lim = R - r - 3;
-    for (const b of balls) {
-      b.vy += 0.42 * dt;
-      if (mixing && b.y > -R * 0.2 && Math.random() < 0.12 * dt) {
-        b.vy -= 4 + Math.random() * 7;
-        b.vx += (Math.random() - 0.5) * 9;
-      }
-      const sp = Math.hypot(b.vx, b.vy);
-      if (sp > 16) { b.vx *= 16 / sp; b.vy *= 16 / sp; }
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      const d = Math.hypot(b.x, b.y);
-      if (d > lim) {
-        const nx = b.x / d, ny = b.y / d;
-        b.x = nx * lim; b.y = ny * lim;
-        const vn = b.vx * nx + b.vy * ny;
-        if (vn > 0) { b.vx -= 1.6 * vn * nx; b.vy -= 1.6 * vn * ny; }
-        b.vx *= 0.985; b.vy *= 0.985;
-      }
-    }
-    const D = 2 * r, D2 = D * D;
-    for (let i = 0; i < balls.length; i++) {
-      const a = balls[i];
-      for (let j = i + 1; j < balls.length; j++) {
-        const c = balls[j];
-        const dx = c.x - a.x, dy = c.y - a.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 >= D2) continue;
-        const d = Math.sqrt(d2) || 0.01;
-        const nx = dx / d, ny = dy / d, o = (D - d) / 2;
-        a.x -= nx * o; a.y -= ny * o;
-        c.x += nx * o; c.y += ny * o;
-        const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
-        if (rv < 0) {
-          const imp = -1.85 * rv / 2;
-          a.vx -= imp * nx; a.vy -= imp * ny;
-          c.vx += imp * nx; c.vy += imp * ny;
-        }
-      }
-    }
-  }
-
-  function render() {
-    const off = R - r;
-    for (const b of balls) b.el.style.transform = `translate(${b.x + off}px, ${b.y + off}px)`;
-  }
-
-  function tick(t) {
-    const dt = Math.min(2, (t - last) / 16.667) || 1;
-    last = t;
-    physics(dt);
-    render();
-    if (!mixing && ++calm > 200) { running = false; return; }
-    requestAnimationFrame(tick);
-  }
-  function wake() {
-    calm = 0;
-    if (reduceMotion.matches) { settleNow(); return; }
-    if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
-  }
-  // 움직임 줄이기 설정을 켠 사용자는 공이 바로 자리 잡은 모습만 봐요
-  function settleNow() {
-    for (let i = 0; i < 300; i++) physics(1);
-    render();
-  }
-
   /* ---------- 애니메이션 도우미 ---------- */
   let skipping = false, timers = [];
   const instant = () => skipping || reduceMotion.matches;
   const dur = (ms) => (instant() ? 1 : ms);
-
   function wait(ms) {
     if (instant()) return Promise.resolve();
     return new Promise((res) => {
@@ -674,134 +699,145 @@
     const s = stage.getBoundingClientRect(), e = el.getBoundingClientRect();
     return { x: e.left - s.left, y: e.top - s.top, w: e.width, h: e.height };
   }
+  const tubePoint = () => { const r = rel(tubeTop); return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; };
 
-  // 공 하나가 돔 아래로 떨어진 뒤 받침대를 따라 굴러가 자리에 멈춤
-  function launch(n, i) {
-    const size = slots[i].getBoundingClientRect().width;
-    const d = rel(dome), s = rel(slots[i]);
-    const x0 = d.x + d.w / 2 - size / 2;
-    const y0 = d.y + d.h - size - 6;
-    const yR = s.y, xS = s.x;
-
-    const el = makeBall(n, 'big');
-    el.style.width = el.style.height = size + 'px';
-    stage.appendChild(el);
-
-    let landed;
-    const landedP = new Promise((res) => { landed = res; });
-    const done = (async () => {
-      const fall = el.animate([
-        { transform: `translate(${x0}px, ${y0}px)`, easing: 'cubic-bezier(.5, 0, 1, .6)' },
-        { transform: `translate(${x0}px, ${yR}px)`, offset: 0.72, easing: 'cubic-bezier(0, .5, .5, 1)' },
-        { transform: `translate(${x0}px, ${yR - size * 0.22}px)`, offset: 0.86, easing: 'cubic-bezier(.5, 0, 1, .5)' },
-        { transform: `translate(${x0}px, ${yR}px)` },
-      ], { duration: dur(560), fill: 'forwards' });
-      await fall.finished;
-      landed();
-
-      const dist = xS - x0;
-      const dir = Math.sign(dist) || 1;
-      const circ = Math.PI * size;
-      // 굴러간 거리만큼 돌되, 멈출 때는 숫자가 똑바로 서도록 한 바퀴 단위로 맞춤
-      const ang = dir * Math.round(Math.abs(dist) / circ) * 360;
-      const over = dir * Math.min(8, size * 0.15);
-      const roll = el.animate([
-        { transform: `translate(${x0}px, ${yR}px) rotate(0deg)`, easing: 'cubic-bezier(.35, .1, .45, 1)' },
-        { transform: `translate(${xS + over}px, ${yR}px) rotate(${ang + (over / circ) * 360}deg)`, offset: 0.82, easing: 'ease-in-out' },
-        { transform: `translate(${xS}px, ${yR}px) rotate(${ang}deg)` },
-      ], { duration: dur(380 + Math.abs(dist) * 2.2), fill: 'forwards' });
-      await roll.finished;
-
-      roll.cancel();
-      fall.cancel();
-      el.removeAttribute('style');
-      el.classList.remove('big');
-      slots[i].appendChild(el);
-    })();
-    return { landedP, done };
+  // 쌀 뿌리기
+  function scatterRice() {
+    if (instant()) return;
+    const p = tubePoint();
+    for (let i = 0; i < 26; i++) {
+      const g = document.createElement('span');
+      g.className = 'grain';
+      stage.appendChild(g);
+      const ang = (-160 + Math.random() * 140) * Math.PI / 180;
+      const dist = 50 + Math.random() * 110;
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+      const rot = Math.random() * 360;
+      g.animate([
+        { transform: `translate(${p.x}px, ${p.y - 30}px) rotate(${rot}deg)`, opacity: 1, easing: 'cubic-bezier(.2,.7,.4,1)' },
+        { transform: `translate(${p.x + dx}px, ${p.y - 30 + dy}px) rotate(${rot + 180}deg)`, opacity: 1, offset: 0.45, easing: 'cubic-bezier(.5,0,1,1)' },
+        { transform: `translate(${p.x + dx * 1.3}px, ${p.y + 80 + Math.random() * 60}px) rotate(${rot + 300}deg)`, opacity: 0 },
+      ], { duration: 900 + Math.random() * 400 }).finished.then(() => g.remove(), () => g.remove());
+    }
   }
 
-  // 6개가 다 나오면 작은 번호부터 순서대로 굴러서 정렬
-  async function sortTray() {
+  // 산통 흔들기
+  function shake(ms) {
+    return santong.animate([
+      { transform: 'rotate(0deg)' },
+      { transform: 'rotate(-8deg)' },
+      { transform: 'rotate(7deg)' },
+      { transform: 'rotate(-6deg)' },
+      { transform: 'rotate(5deg)' },
+      { transform: 'rotate(-3deg)' },
+      { transform: 'rotate(0deg)' },
+    ], { duration: dur(ms), easing: 'ease-in-out' }).finished;
+  }
+
+  // 산가지가 튀어나와 부적의 칸으로 날아감
+  async function drawStick(n, i) {
+    const p = tubePoint();
+    const s = rel(slots[i]);
+    const tx = s.x + s.w / 2 - 7, ty = s.y + s.h / 2 - 46;
+    // 얼굴을 가리지 않도록 도령의 오른쪽 어깨 위(달 앞)로 튀어 올라요
+    const side = rel(stage.querySelector('.doryeong')).w * 0.27;
+    const el = document.createElement('div');
+    el.className = 'stick';
+    el.innerHTML = `<span>${n}</span>`;
+    stage.appendChild(el);
+    await el.animate([
+      { transform: `translate(${p.x - 7}px, ${p.y - 40}px) rotate(0deg) scale(1)`, opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' },
+      { transform: `translate(${p.x + 6}px, ${p.y - 80}px) rotate(14deg) scale(1)`, opacity: 1, offset: 0.12, easing: 'cubic-bezier(.2,.8,.3,1)' },
+      { transform: `translate(${p.x + side}px, ${p.y - 130}px) rotate(8deg) scale(1)`, opacity: 1, offset: 0.4 },
+      { transform: `translate(${p.x + side}px, ${p.y - 130}px) rotate(0deg) scale(1)`, opacity: 1, offset: 0.55, easing: 'cubic-bezier(.6,0,.4,1)' },
+      { transform: `translate(${tx}px, ${ty}px) rotate(90deg) scale(.45)`, opacity: 0 },
+    ], { duration: dur(1150), fill: 'forwards' }).finished;
+    el.remove();
+    const num = document.createElement('span');
+    num.textContent = n;
+    slots[i].replaceChildren(num);
+    slots[i].classList.add('filled');
+    await num.animate([
+      { transform: 'scale(1.8)', opacity: 0 },
+      { transform: 'scale(1)', opacity: 1 },
+    ], { duration: dur(260), easing: 'cubic-bezier(.2,.9,.3,1.3)' }).finished;
+  }
+
+  // 작은 번호부터 순서대로 정리
+  async function sortSlots() {
     const items = slots.map((s) => s.firstElementChild);
     const sorted = [...items].sort((a, b) => Number(a.textContent) - Number(b.textContent));
     const first = new Map(items.map((el) => [el, el.getBoundingClientRect().left]));
     sorted.forEach((el, i) => slots[i].appendChild(el));
-    const circ = Math.PI * slots[0].getBoundingClientRect().width;
     const moves = sorted.map((el) => {
       const dx = first.get(el) - el.getBoundingClientRect().left;
       if (Math.abs(dx) < 1) return null;
-      const ang = -Math.sign(dx) * (Math.round(Math.abs(dx) / circ) || 1) * 360;
-      el.style.zIndex = dx > 0 ? 2 : 1;
       return el.animate([
-        { transform: `translateX(${dx}px) rotate(0deg)` },
-        { transform: `translateX(0) rotate(${ang}deg)` },
-      ], { duration: dur(650), easing: 'cubic-bezier(.45, 0, .25, 1)' }).finished;
+        { transform: `translate(${dx}px, 0)` },
+        { transform: `translate(${dx / 2}px, -14px)` },
+        { transform: 'translate(0, 0)' },
+      ], { duration: dur(520), easing: 'ease-in-out' }).finished;
     });
     await Promise.all(moves.filter(Boolean));
-    sorted.forEach((el) => { el.style.zIndex = ''; });
   }
 
-  /* ---------- 추첨 ---------- */
-  let busy = false;
+  function stampSeal() {
+    talisman.classList.add('done');
+    return seal.animate([
+      { transform: 'scale(2.4) rotate(-14deg)', opacity: 0 },
+      { transform: 'scale(.9) rotate(-6deg)', opacity: .9, offset: 0.7 },
+      { transform: 'scale(1) rotate(-6deg)', opacity: .9 },
+    ], { duration: dur(420), easing: 'ease-in' }).finished;
+  }
 
+  /* ---------- 점지 ---------- */
+  let busy = false;
   async function draw() {
     if (busy) { skipAll(); return; }
     busy = true;
     skipping = false;
     drawBtn.textContent = '바로 보기';
     quickBtn.disabled = true;
-    slots.forEach((s) => s.replaceChildren());
-    live.textContent = '추첨을 시작해요.';
+    talisman.classList.remove('done');
+    seal.getAnimations().forEach((a) => a.cancel());
+    slots.forEach((s) => { s.replaceChildren(); s.classList.remove('filled'); });
+    live.textContent = '복도령이 산통을 흔들고 있어요.';
 
-    fillDrum(true);
-    mixing = !reduceMotion.matches;
-    wake();
     const nums = pickSix();
-    await wait(1000);
-
-    const runs = [];
+    scatterRice();
+    await wait(350);
     for (let i = 0; i < 6; i++) {
-      if (i) await wait(250);
-      takeBall(nums[i]);
-      const run = launch(nums[i], i);
-      runs.push(run.done);
-      await run.landedP;
+      await shake(i === 0 ? 1000 : 520);
+      await drawStick(nums[i], i);
     }
-    await Promise.all(runs);
-    mixing = false;
-    wake();
-
-    await wait(250);
-    await sortTray();
+    await wait(200);
+    await sortSlots();
+    await stampSeal();
 
     const sorted = [...nums].sort((a, b) => a - b);
     addGames([sorted]);
-    live.textContent = `뽑은 번호는 ${sorted.join(', ')}이에요.`;
-
+    live.textContent = `복도령이 점지한 번호는 ${sorted.join(', ')}이에요.`;
     busy = false;
     skipping = false;
-    drawBtn.textContent = '다시 뽑기';
+    drawBtn.textContent = '다시 점지받기';
     quickBtn.disabled = false;
   }
 
   function quickFive() {
     const list = Array.from({ length: 5 }, () => pickSix().sort((a, b) => a - b));
     addGames(list);
-    live.textContent = '5게임을 뽑았어요.';
-    toast('5게임을 뽑았어요');
+    live.textContent = '5게임을 받았어요.';
+    toast('5게임을 받았어요');
   }
 
-  /* ---------- 내 번호 (로또 용지) ---------- */
+  /* ---------- 내 번호 ---------- */
   function load() {
     try {
       const g = JSON.parse(localStorage.getItem(STORE_KEY));
       return Array.isArray(g) ? g.filter((x) => Array.isArray(x) && x.length === 6).slice(-5) : [];
     } catch { return []; }
   }
-  function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(games)); } catch {}
-  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(games)); } catch {} }
   let games = load();
 
   function addGames(list) {
@@ -809,7 +845,6 @@
     save();
     renderSlip(list.length);
   }
-
   function renderSlip(fresh = 0) {
     rowsEl.replaceChildren(...games.map((g, i) => {
       const li = document.createElement('li');
@@ -832,7 +867,6 @@
     copyBtn.disabled = !has;
     clearBtn.disabled = !has;
   }
-
   async function copyGames() {
     const text = games.map((g, i) => `${TAGS[i]}: ${g.join(', ')}`).join('\n');
     try {
@@ -849,13 +883,7 @@
     }
     toast('번호를 복사했어요');
   }
-
-  function clearGames() {
-    games = [];
-    save();
-    renderSlip();
-    toast('번호를 지웠어요');
-  }
+  function clearGames() { games = []; save(); renderSlip(); toast('번호를 지웠어요'); }
 
   let toastTimer;
   function toast(msg) {
@@ -864,12 +892,6 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
   }
-
-  /* ---------- 시작 ---------- */
-  drawBtn.addEventListener('click', draw);
-  quickBtn.addEventListener('click', quickFive);
-  copyBtn.addEventListener('click', copyGames);
-  clearBtn.addEventListener('click', clearGames);
 
   /* ---------- 번호별 당첨 통계 ---------- */
   const DATA = window.LOTTO_DATA;
@@ -880,7 +902,6 @@
 
   function renderLatest() {
     const d = DATA.draws[DATA.draws.length - 1];
-    const box = $('#latest');
     const h = document.createElement('h3');
     h.textContent = `${d[0]}회 당첨번호`;
     const small = document.createElement('small');
@@ -903,7 +924,7 @@
       Object.assign(document.createElement('a'), { href: `round/${d[0]}.html`, textContent: `${d[0]}회 당첨금과 번호 분석 보기` }),
       Object.assign(document.createElement('a'), { href: 'round/index.html', textContent: '회차별 당첨번호 전체 보기' })
     );
-    box.replaceChildren(h, balls, sr, links);
+    $('#latest').replaceChildren(h, balls, sr, links);
   }
 
   function computeStats() {
@@ -923,21 +944,19 @@
     const byCount = [...list].sort((a, b) => b.count - a.count || a.n - b.n);
     const most = byCount[0], least = byCount[byCount.length - 1];
     const ordered = statsState.sort === 'count' ? byCount : list;
-
-    $('#summary').innerHTML = '';
-    const periodText = statsState.range === 'all' ? `1회부터 ${latestRound}회까지 ${total}번의 추첨에서` : `최근 ${total}회(${from}~${latestRound}회) 동안`;
-    $('#summary').append(
+    const periodText = statsState.range === 'all'
+      ? `1회부터 ${latestRound}회까지 ${total}번의 추첨에서`
+      : `최근 ${total}회(${from}~${latestRound}회) 동안`;
+    $('#summary').replaceChildren(
       `${periodText} 가장 많이 나온 번호는 `,
       Object.assign(document.createElement('strong'), { textContent: `${most.n}번(${most.count}회)` }),
       ', 가장 적게 나온 번호는 ',
       Object.assign(document.createElement('strong'), { textContent: `${least.n}번(${least.count}회)` }),
       '이에요.'
     );
-
     freqEl.replaceChildren(...ordered.map((s) => {
       const li = document.createElement('li');
       li.tabIndex = 0;
-      li.dataset.n = s.n;
       li.setAttribute('aria-label', `${s.n}번, ${s.count}회`);
       const track = document.createElement('div');
       track.className = 'bar-track';
@@ -969,10 +988,8 @@
     );
     tipEl.hidden = false;
     const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
-    const left = Math.min(window.innerWidth - w - 8, Math.max(8, x + 14));
-    const top = y - h - 12 < 8 ? y + 18 : y - h - 12;
-    tipEl.style.left = left + 'px';
-    tipEl.style.top = top + 'px';
+    tipEl.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x + 14)) + 'px';
+    tipEl.style.top = (y - h - 12 < 8 ? y + 18 : y - h - 12) + 'px';
   }
   const hideTip = () => { tipEl.hidden = true; };
 
@@ -985,10 +1002,9 @@
       $('#statsIntro').after(p);
       return;
     }
-    $('#statsIntro').textContent = `지금까지 각 번호가 당첨번호로 몇 번 나왔는지 보여 줘요. 매주 토요일 추첨이 끝나면 새 회차가 더해져요.`;
+    $('#statsIntro').textContent = '지금까지 각 번호가 당첨번호로 몇 번 나왔는지 보여 줘요. 매주 토요일 추첨이 끝나면 새 회차가 더해져요.';
     renderLatest();
     renderStats();
-
     document.querySelectorAll('.seg button').forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.range ? 'range' : 'sort';
@@ -999,7 +1015,6 @@
       });
     });
     $('#bonusChk').addEventListener('change', (e) => { statsState.bonus = e.target.checked; hideTip(); renderStats(); });
-
     freqEl.addEventListener('pointermove', (e) => {
       const li = e.target.closest('li');
       if (li) showTip(li, e.clientX, e.clientY); else hideTip();
@@ -1016,12 +1031,13 @@
     window.addEventListener('scroll', hideTip, { passive: true });
   }
 
-  measure();
-  fillDrum(true);
-  wake();
+  /* ---------- 시작 ---------- */
+  drawBtn.addEventListener('click', draw);
+  quickBtn.addEventListener('click', quickFive);
+  copyBtn.addEventListener('click', copyGames);
+  clearBtn.addEventListener('click', clearGames);
   renderSlip();
   setupStats();
-  new ResizeObserver(() => { measure(); wake(); }).observe(dome);
 })();
 </script>
 </body>

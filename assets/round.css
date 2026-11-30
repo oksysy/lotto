@@ -1,12 +1,14 @@
-/* 회차별 당첨번호 페이지 디자인 (홈페이지와 같은 색과 글꼴) */
+/* 회차별 당첨번호 페이지 디자인 (복도령의 사주카페와 같은 색과 글꼴) */
 :root {
-  --paper: #FFF4F6;
-  --ink: #B3123A;
-  --ink-deep: #8E0C2D;
-  --ink-soft: #EFB7C6;
-  --line: #E6CBD3;
-  --text: #2A2530;
-  --muted: #75656E;
+  --paper: #F6F1E7;
+  --night: #1C2142;
+  --moon: #E7C26B;
+  --moon-soft: #F3DFA6;
+  --ink: #B8352B;
+  --ink-soft: #D3C9B6;
+  --line: #DDD3C0;
+  --text: #1E1C24;
+  --muted: #6B6577;
   --big: clamp(38px, 11vw, 52px);
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -28,25 +30,38 @@ a { color: var(--ink); }
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 16px 20px;
+  padding: 14px max(20px, calc((100% - 840px) / 2));
+  background: var(--night);
 }
 .top .home {
-  font-family: "Black Han Sans", sans-serif;
-  font-size: 1.35rem;
-  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Song Myung", serif;
+  font-size: 1.2rem;
+  color: #EEE8DA;
   text-decoration: none;
 }
+.top .seal {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.05rem;
+  line-height: 1;
+}
 .top nav { display: flex; gap: 16px; font-weight: 600; font-size: .9375rem; }
-.top nav a { text-decoration: none; }
-.top nav a:hover { text-decoration: underline; }
+.top nav a { text-decoration: none; color: #A9A8C4; }
+.top nav a:hover { color: #EEE8DA; }
 
 .wrap { max-width: 880px; margin: 0 auto; padding: 8px 20px 40px; }
 
 h1 {
   margin: 12px 0 0;
-  font-family: "Black Han Sans", sans-serif;
+  font-family: "Song Myung", serif;
   font-weight: 400;
   font-size: clamp(2rem, 8vw, 3rem);
   line-height: 1.1;
@@ -54,7 +69,7 @@ h1 {
 }
 h2 {
   margin: 40px 0 12px;
-  font-family: "Black Han Sans", sans-serif;
+  font-family: "Song Myung", serif;
   font-weight: 400;
   font-size: 1.5rem;
   color: var(--ink);
@@ -83,7 +98,7 @@ h2 {
   border-radius: 50%;
   background: #fff;
   color: var(--cd);
-  font-family: "Black Han Sans", sans-serif;
+  font-weight: 600;
   font-size: 12px;
   line-height: 1;
 }
@@ -120,7 +135,7 @@ table {
   font-variant-numeric: tabular-nums;
 }
 th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { font-weight: 600; font-size: .875rem; color: var(--muted); background: #FFF9FA; }
+th { font-weight: 600; font-size: .875rem; color: var(--muted); background: #FBF8F1; }
 td.num, th.num { text-align: right; }
 td small { display: block; color: var(--muted); font-size: .8125rem; white-space: normal; }
 
@@ -155,12 +170,12 @@ td small { display: block; color: var(--muted); font-size: .8125rem; white-space
   display: block;
   margin-top: 24px;
   padding: 16px 20px;
-  border-radius: 14px;
-  background: var(--ink);
-  color: #fff;
+  border-radius: 12px;
+  background: var(--night);
+  color: var(--moon-soft);
   text-align: center;
   text-decoration: none;
-  font-family: "Black Han Sans", sans-serif;
+  font-family: "Song Myung", serif;
   font-size: 1.3rem;
 }
 
