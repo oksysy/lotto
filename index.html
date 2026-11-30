@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>로또 번호 추첨기 | 6개 번호 무작위 뽑기</title>
+<meta name="description" content="1부터 45까지 숫자 중 6개를 무작위로 뽑는 로또 번호 추첨기. 유리 추첨기 안에서 섞인 공이 하나씩 굴러 나와요.">
+<meta name="theme-color" content="#B3123A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #FFF4F6;
+    --ink: #B3123A;
+    --ink-deep: #8E0C2D;
+    --ink-soft: #EFB7C6;
+    --text: #2A2530;
+    --muted: #75656E;
+    --big: clamp(36px, 11vw, 50px);
+    --gap: clamp(5px, 1.6vw, 9px);
+    --dome: min(74vw, 330px);
+    --row: clamp(28px, 8.4vw, 34px);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    color: var(--text);
+    font: 400 16px/1.6 "IBM Plex Sans KR", system-ui, sans-serif;
+  }
+  button { font: inherit; }
+  :focus-visible { outline: 3px solid #1D4AA0; outline-offset: 3px; }
+
+  .page {
+    flex: 1;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 28px 20px 24px;
+    display: grid;
+    gap: 32px;
+  }
+  @media (min-width: 880px) {
+    .page {
+      grid-template-columns: 1fr 380px;
+      align-items: start;
+      gap: 40px 64px;
+      padding-top: 56px;
+    }
+    .masthead { grid-column: 1 / -1; }
+  }
+
+  /* 제목 */
+  .masthead { text-align: center; }
+  h1 {
+    margin: 0;
+    font-family: "Black Han Sans", sans-serif;
+    font-weight: 400;
+    font-size: clamp(2.4rem, 9vw, 3.6rem);
+    line-height: 1.05;
+    color: var(--ink);
+  }
+  .masthead p { margin: .5rem 0 0; font-size: 1.0625rem; color: var(--muted); }
+
+  /* 추첨기 */
+  .machine { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+  .stage { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .dome-wrap { position: relative; width: var(--dome); aspect-ratio: 1; }
+  .dome {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 58%, rgba(255,255,255,.7), rgba(234,241,250,.65) 62%, rgba(198,213,233,.75));
+    border: 3px solid #fff;
+    box-shadow:
+      0 0 0 2px var(--ink-soft),
+      inset 0 -20px 34px rgba(110,130,165,.22),
+      0 22px 34px -20px rgba(179,18,58,.5);
+  }
+  .glare {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 30% 17% at 31% 19%, rgba(255,255,255,.95), transparent 70%),
+      radial-gradient(ellipse 7% 5% at 71% 17%, rgba(255,255,255,.85), transparent 70%);
+  }
+  .collar {
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    z-index: 3;
+    width: calc(var(--big) + 34px);
+    height: 22px;
+    transform: translateX(-50%);
+    background: var(--ink);
+    border-radius: 8px 8px 4px 4px;
+  }
+  .chute {
+    width: calc(var(--big) + 10px);
+    height: 30px;
+    background: linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,.85) 40%, rgba(255,255,255,.35));
+    border-left: 2px solid var(--ink-soft);
+    border-right: 2px solid var(--ink-soft);
+  }
+  .tray {
+    display: flex;
+    gap: var(--gap);
+    padding: 8px;
+    background: var(--ink);
+    border-radius: calc(var(--big) / 2 + 8px);
+    box-shadow: 0 12px 22px -14px rgba(179,18,58,.7);
+  }
+  .slot {
+    width: var(--big);
+    height: var(--big);
+    border-radius: 50%;
+    background: var(--ink-deep);
+    box-shadow: inset 0 3px 6px rgba(0,0,0,.35);
+  }
+
+  /* 공 */
+  .ball {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 27%, rgba(255,255,255,.85), rgba(255,255,255,0) 34%),
+      radial-gradient(circle at 50% 45%, var(--c) 58%, var(--cd));
+    box-shadow: inset -2px -3px 5px rgba(0,0,0,.18);
+    user-select: none;
+    will-change: transform;
+  }
+  .ball span {
+    display: grid;
+    place-items: center;
+    width: 62%;
+    height: 62%;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--cd);
+    font-family: "Black Han Sans", sans-serif;
+    line-height: 1;
+  }
+  .c1 { --c: #FBC400; --cd: #8A6600; }
+  .c2 { --c: #3F7FE0; --cd: #1D4AA0; }
+  .c3 { --c: #F0503F; --cd: #B0261A; }
+  .c4 { --c: #9AA0A8; --cd: #545961; }
+  .c5 { --c: #43B460; --cd: #1F7536; }
+
+  .dome .ball { width: var(--mini, 24px); height: var(--mini, 24px); }
+  .dome .ball span { font-size: calc(var(--mini, 24px) * .38); }
+  .ball.big { z-index: 4; }
+  .ball.big span, .slot .ball span { font-size: calc(var(--big) * .38); }
+  .slot .ball { position: relative; width: 100%; height: 100%; }
+
+  /* 버튼 */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .btn {
+    flex: 1 1 180px;
+    min-height: 54px;
+    padding: 14px 20px;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .btn.primary {
+    flex-basis: 100%;
+    background: var(--ink);
+    color: #fff;
+    font-family: "Black Han Sans", sans-serif;
+    font-weight: 400;
+    font-size: 1.4rem;
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* 로또 용지처럼 생긴 번호 목록 */
+  .slip {
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 16px 16px 14px;
+  }
+  .slip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .slip h2 {
+    margin: 0;
+    font-family: "Black Han Sans", sans-serif;
+    font-weight: 400;
+    font-size: 1.5rem;
+    color: var(--ink);
+  }
+  .tools { display: flex; gap: 6px; }
+  .mini-btn {
+    min-height: 40px;
+    padding: 6px 12px;
+    border: 1.5px solid var(--ink-soft);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: .9375rem;
+    cursor: pointer;
+  }
+  .mini-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 4px;
+    border-bottom: 1px dashed var(--ink-soft);
+  }
+  .rows li.fresh { animation: fresh 1.4s ease-out; }
+  @keyframes fresh { from { background: #FDE1E9; } to { background: transparent; } }
+  .tag {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 34px;
+    border: 1.5px solid var(--ink);
+    border-radius: 3px;
+    color: var(--ink);
+    font-family: "Black Han Sans", sans-serif;
+    font-size: 1.1rem;
+  }
+  .row-balls { display: flex; flex-wrap: wrap; gap: 6px; }
+  .row-balls .ball { position: static; width: var(--row); height: var(--row); }
+  .row-balls .ball span { font-size: calc(var(--row) * .4); }
+  .empty { margin: 16px 0 4px; color: var(--muted); }
+  .note { margin: 10px 0 0; font-size: .875rem; color: var(--muted); }
+
+  /* 당첨번호 통계 */
+  .stats {
+    grid-column: 1 / -1;
+    padding-top: 28px;
+    border-top: 2px solid var(--ink);
+  }
+  .stats h2 {
+    margin: 0;
+    font-family: "Black Han Sans", sans-serif;
+    font-weight: 400;
+    font-size: clamp(1.8rem, 6vw, 2.4rem);
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .stats-intro { margin: .4rem 0 0; color: var(--muted); }
+
+  .latest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+    margin-top: 22px;
+    padding: 16px;
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+  }
+  .latest h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+  .latest h3 small { display: block; font-weight: 400; font-size: .875rem; color: var(--muted); }
+  .latest-balls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .latest-balls .ball { position: static; width: var(--row); height: var(--row); }
+  .latest-balls .ball span { font-size: calc(var(--row) * .4); }
+  .latest-balls .plus { color: var(--muted); font-weight: 600; padding: 0 2px; }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    margin-top: 22px;
+  }
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    border: 1.5px solid var(--ink-soft);
+    border-radius: 10px;
+    background: #fff;
+  }
+  .seg button {
+    min-height: 38px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text);
+    font-size: .9375rem;
+    cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 600; }
+  .check { display: inline-flex; align-items: center; gap: 8px; font-size: .9375rem; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--ink); }
+
+  .summary { margin: 18px 0 0; max-width: 40em; }
+  .summary strong { font-weight: 600; }
+
+  .freq {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    columns: 1;
+    column-gap: 40px;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (min-width: 600px) { .freq { columns: 2; } }
+  @media (min-width: 960px) { .freq { columns: 3; } }
+  .freq li {
+    display: grid;
+    grid-template-columns: 28px 1fr 3.2em;
+    align-items: center;
+    gap: 10px;
+    padding: 3px 6px;
+    border-radius: 6px;
+    break-inside: avoid;
+    cursor: default;
+    outline-offset: 0;
+  }
+  .freq li:hover, .freq li:focus-visible { background: #FDE7EE; }
+  .freq .ball { position: static; width: 28px; height: 28px; }
+  .freq .ball span { font-size: 11px; }
+  .bar-track { height: 14px; border-left: 1px solid #E6CBD3; }
+  .bar { height: 100%; background: var(--ink); border-radius: 0 4px 4px 0; }
+  .freq li:hover .bar, .freq li:focus-visible .bar { background: #D2264F; }
+  .count { text-align: right; font-size: .9375rem; }
+  .stats-note { margin: 16px 0 0; font-size: .875rem; color: var(--muted); }
+  .stats-error { margin-top: 18px; color: var(--ink); }
+
+  .tip {
+    position: fixed;
+    z-index: 20;
+    max-width: 240px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #E6CBD3;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px -10px rgba(42,37,48,.35);
+    font-size: .875rem;
+    line-height: 1.5;
+    pointer-events: none;
+  }
+  .tip strong { display: block; font-size: 1.125rem; }
+  .tip span { color: var(--muted); }
+
+  footer {
+    padding: 8px 20px 32px;
+    text-align: center;
+    font-size: .875rem;
+    color: var(--muted);
+  }
+  footer p { margin: 0 auto; max-width: 36em; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    z-index: 10;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: var(--text);
+    color: #fff;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 10px);
+    transition: opacity .2s, transform .2s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rows li.fresh { animation: none; }
+    .toast { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <h1>로또 번호 추첨기</h1>
+    <p>1부터 45까지 숫자 중 6개를 무작위로 뽑아요.</p>
+  </header>
+
+  <main class="machine">
+    <div class="stage" id="stage">
+      <div class="dome-wrap">
+        <div class="dome" id="dome"><div class="glare"></div></div>
+        <div class="collar"></div>
+      </div>
+      <div class="chute"></div>
+      <div class="tray" id="tray" aria-hidden="true">
+        <div class="slot"></div><div class="slot"></div><div class="slot"></div>
+        <div class="slot"></div><div class="slot"></div><div class="slot"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn primary" id="drawBtn" type="button">번호 뽑기</button>
+      <button class="btn" id="quickBtn" type="button">5게임 한 번에 뽑기</button>
+    </div>
+    <p class="sr-only" id="live" aria-live="polite"></p>
+  </main>
+
+  <aside class="slip" aria-labelledby="slipTitle">
+    <div class="slip-head">
+      <h2 id="slipTitle">내 번호</h2>
+      <div class="tools">
+        <button class="mini-btn" id="copyBtn" type="button">복사</button>
+        <button class="mini-btn" id="clearBtn" type="button">지우기</button>
+      </div>
+    </div>
+    <ol class="rows" id="rows"></ol>
+    <p class="empty" id="empty">아직 뽑은 번호가 없어요. 번호 뽑기를 눌러 보세요.</p>
+    <p class="note">최근 5게임까지 이 기기에 저장돼요.</p>
+  </aside>
+
+  <section class="stats" id="stats" aria-labelledby="statsTitle">
+    <h2 id="statsTitle">번호별 당첨 통계</h2>
+    <p class="stats-intro" id="statsIntro">지금까지 각 번호가 당첨번호로 몇 번 나왔는지 보여 줘요.</p>
+
+    <div class="latest" id="latest"></div>
+
+    <div class="filters">
+      <div class="seg" role="group" aria-label="기간">
+        <button type="button" data-range="all" aria-pressed="true">전체</button>
+        <button type="button" data-range="100" aria-pressed="false">최근 100회</button>
+        <button type="button" data-range="30" aria-pressed="false">최근 30회</button>
+      </div>
+      <div class="seg" role="group" aria-label="정렬">
+        <button type="button" data-sort="num" aria-pressed="true">번호순</button>
+        <button type="button" data-sort="count" aria-pressed="false">많이 나온 순</button>
+      </div>
+      <label class="check"><input type="checkbox" id="bonusChk"> 보너스 번호 포함</label>
+    </div>
+
+    <p class="summary" id="summary"></p>
+    <ol class="freq" id="freq" aria-label="번호별 당첨 횟수"></ol>
+    <p class="stats-note">과거에 많이 나온 번호라고 다음에 더 잘 나오는 건 아니에요. 매 회차 모든 번호가 뽑힐 확률은 같아요.</p>
+  </section>
+</div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<footer>
+  <p>번호는 매번 무작위로 뽑으며 당첨을 보장하지 않아요. 로또는 만 19세 이상만 구매할 수 있어요.</p>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="lotto-data.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const stage = $('#stage');
+  const dome = $('#dome');
+  const slots = [...$('#tray').children];
+  const drawBtn = $('#drawBtn');
+  const quickBtn = $('#quickBtn');
+  const copyBtn = $('#copyBtn');
+  const clearBtn = $('#clearBtn');
+  const rowsEl = $('#rows');
+  const emptyEl = $('#empty');
+  const live = $('#live');
+  const toastEl = $('#toast');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const TAGS = 'ABCDE';
+  const STORE_KEY = 'lotto-picks-v1';
+
+  /* ---------- 번호와 공 ---------- */
+  const colorClass = (n) => 'c' + Math.ceil(n / 10);
+
+  function makeBall(n, extra = '') {
+    const el = document.createElement('div');
+    el.className = `ball ${colorClass(n)} ${extra}`.trim();
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<span>${n}</span>`;
+    return el;
+  }
+
+  // 브라우저의 암호용 난수로 치우침 없이 뽑기
+  function randInt(max) {
+    const buf = new Uint32Array(1);
+    const limit = Math.floor(0x100000000 / max) * max;
+    let x;
+    do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+    return x % max;
+  }
+  function pickSix() {
+    const pool = Array.from({ length: 45 }, (_, i) => i + 1);
+    for (let i = 0; i < 6; i++) {
+      const j = i + randInt(45 - i);
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, 6);
+  }
+
+  /* ---------- 유리 돔 안의 공 물리 ---------- */
+  let R = 0, r = 0, balls = [];
+  let mixing = false, running = false, calm = 0, last = 0;
+
+  function measure() {
+    const oldR = R;
+    R = dome.clientWidth / 2;
+    r = Math.max(8, R * 0.085);
+    dome.style.setProperty('--mini', (r * 2) + 'px');
+    if (oldR && oldR !== R) {
+      const k = R / oldR;
+      balls.forEach((b) => { b.x *= k; b.y *= k; });
+      render();
+    }
+  }
+
+  function addBall(n, fromTop) {
+    const el = makeBall(n);
+    dome.appendChild(el);
+    balls.push({
+      n, el,
+      x: (Math.random() - 0.5) * R * 1.2,
+      y: fromTop ? -R * 0.7 + Math.random() * R * 0.4 : R * 0.15 + Math.random() * R * 0.6,
+      vx: (Math.random() - 0.5) * 2,
+      vy: 0,
+    });
+  }
+  function fillDrum(fromTop) {
+    const have = new Set(balls.map((b) => b.n));
+    for (let n = 1; n <= 45; n++) if (!have.has(n)) addBall(n, fromTop);
+  }
+  function takeBall(n) {
+    const i = balls.findIndex((b) => b.n === n);
+    if (i < 0) return;
+    balls[i].el.remove();
+    balls.splice(i, 1);
+  }
+
+  function physics(dt) {
+    const lim = R - r - 3;
+    for (const b of balls) {
+      b.vy += 0.42 * dt;
+      if (mixing && b.y > -R * 0.2 && Math.random() < 0.12 * dt) {
+        b.vy -= 4 + Math.random() * 7;
+        b.vx += (Math.random() - 0.5) * 9;
+      }
+      const sp = Math.hypot(b.vx, b.vy);
+      if (sp > 16) { b.vx *= 16 / sp; b.vy *= 16 / sp; }
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      const d = Math.hypot(b.x, b.y);
+      if (d > lim) {
+        const nx = b.x / d, ny = b.y / d;
+        b.x = nx * lim; b.y = ny * lim;
+        const vn = b.vx * nx + b.vy * ny;
+        if (vn > 0) { b.vx -= 1.6 * vn * nx; b.vy -= 1.6 * vn * ny; }
+        b.vx *= 0.985; b.vy *= 0.985;
+      }
+    }
+    const D = 2 * r, D2 = D * D;
+    for (let i = 0; i < balls.length; i++) {
+      const a = balls[i];
+      for (let j = i + 1; j < balls.length; j++) {
+        const c = balls[j];
+        const dx = c.x - a.x, dy = c.y - a.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= D2) continue;
+        const d = Math.sqrt(d2) || 0.01;
+        const nx = dx / d, ny = dy / d, o = (D - d) / 2;
+        a.x -= nx * o; a.y -= ny * o;
+        c.x += nx * o; c.y += ny * o;
+        const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+        if (rv < 0) {
+          const imp = -1.85 * rv / 2;
+          a.vx -= imp * nx; a.vy -= imp * ny;
+          c.vx += imp * nx; c.vy += imp * ny;
+        }
+      }
+    }
+  }
+
+  function render() {
+    const off = R - r;
+    for (const b of balls) b.el.style.transform = `translate(${b.x + off}px, ${b.y + off}px)`;
+  }
+
+  function tick(t) {
+    const dt = Math.min(2, (t - last) / 16.667) || 1;
+    last = t;
+    physics(dt);
+    render();
+    if (!mixing && ++calm > 200) { running = false; return; }
+    requestAnimationFrame(tick);
+  }
+  function wake() {
+    calm = 0;
+    if (reduceMotion.matches) { settleNow(); return; }
+    if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
+  }
+  // 움직임 줄이기 설정을 켠 사용자는 공이 바로 자리 잡은 모습만 봐요
+  function settleNow() {
+    for (let i = 0; i < 300; i++) physics(1);
+    render();
+  }
+
+  /* ---------- 애니메이션 도우미 ---------- */
+  let skipping = false, timers = [];
+  const instant = () => skipping || reduceMotion.matches;
+  const dur = (ms) => (instant() ? 1 : ms);
+
+  function wait(ms) {
+    if (instant()) return Promise.resolve();
+    return new Promise((res) => {
+      const t = { res, id: setTimeout(() => { timers = timers.filter((x) => x !== t); res(); }, ms) };
+      timers.push(t);
+    });
+  }
+  function skipAll() {
+    skipping = true;
+    timers.forEach((t) => { clearTimeout(t.id); t.res(); });
+    timers = [];
+    stage.getAnimations({ subtree: true }).forEach((a) => a.finish());
+  }
+  function rel(el) {
+    const s = stage.getBoundingClientRect(), e = el.getBoundingClientRect();
+    return { x: e.left - s.left, y: e.top - s.top, w: e.width, h: e.height };
+  }
+
+  // 공 하나가 돔 아래로 떨어진 뒤 받침대를 따라 굴러가 자리에 멈춤
+  function launch(n, i) {
+    const size = slots[i].getBoundingClientRect().width;
+    const d = rel(dome), s = rel(slots[i]);
+    const x0 = d.x + d.w / 2 - size / 2;
+    const y0 = d.y + d.h - size - 6;
+    const yR = s.y, xS = s.x;
+
+    const el = makeBall(n, 'big');
+    el.style.width = el.style.height = size + 'px';
+    stage.appendChild(el);
+
+    let landed;
+    const landedP = new Promise((res) => { landed = res; });
+    const done = (async () => {
+      const fall = el.animate([
+        { transform: `translate(${x0}px, ${y0}px)`, easing: 'cubic-bezier(.5, 0, 1, .6)' },
+        { transform: `translate(${x0}px, ${yR}px)`, offset: 0.72, easing: 'cubic-bezier(0, .5, .5, 1)' },
+        { transform: `translate(${x0}px, ${yR - size * 0.22}px)`, offset: 0.86, easing: 'cubic-bezier(.5, 0, 1, .5)' },
+        { transform: `translate(${x0}px, ${yR}px)` },
+      ], { duration: dur(560), fill: 'forwards' });
+      await fall.finished;
+      landed();
+
+      const dist = xS - x0;
+      const dir = Math.sign(dist) || 1;
+      const circ = Math.PI * size;
+      // 굴러간 거리만큼 돌되, 멈출 때는 숫자가 똑바로 서도록 한 바퀴 단위로 맞춤
+      const ang = dir * Math.round(Math.abs(dist) / circ) * 360;
+      const over = dir * Math.min(8, size * 0.15);
+      const roll = el.animate([
+        { transform: `translate(${x0}px, ${yR}px) rotate(0deg)`, easing: 'cubic-bezier(.35, .1, .45, 1)' },
+        { transform: `translate(${xS + over}px, ${yR}px) rotate(${ang + (over / circ) * 360}deg)`, offset: 0.82, easing: 'ease-in-out' },
+        { transform: `translate(${xS}px, ${yR}px) rotate(${ang}deg)` },
+      ], { duration: dur(380 + Math.abs(dist) * 2.2), fill: 'forwards' });
+      await roll.finished;
+
+      roll.cancel();
+      fall.cancel();
+      el.removeAttribute('style');
+      el.classList.remove('big');
+      slots[i].appendChild(el);
+    })();
+    return { landedP, done };
+  }
+
+  // 6개가 다 나오면 작은 번호부터 순서대로 굴러서 정렬
+  async function sortTray() {
+    const items = slots.map((s) => s.firstElementChild);
+    const sorted = [...items].sort((a, b) => Number(a.textContent) - Number(b.textContent));
+    const first = new Map(items.map((el) => [el, el.getBoundingClientRect().left]));
+    sorted.forEach((el, i) => slots[i].appendChild(el));
+    const circ = Math.PI * slots[0].getBoundingClientRect().width;
+    const moves = sorted.map((el) => {
+      const dx = first.get(el) - el.getBoundingClientRect().left;
+      if (Math.abs(dx) < 1) return null;
+      const ang = -Math.sign(dx) * (Math.round(Math.abs(dx) / circ) || 1) * 360;
+      el.style.zIndex = dx > 0 ? 2 : 1;
+      return el.animate([
+        { transform: `translateX(${dx}px) rotate(0deg)` },
+        { transform: `translateX(0) rotate(${ang}deg)` },
+      ], { duration: dur(650), easing: 'cubic-bezier(.45, 0, .25, 1)' }).finished;
+    });
+    await Promise.all(moves.filter(Boolean));
+    sorted.forEach((el) => { el.style.zIndex = ''; });
+  }
+
+  /* ---------- 추첨 ---------- */
+  let busy = false;
+
+  async function draw() {
+    if (busy) { skipAll(); return; }
+    busy = true;
+    skipping = false;
+    drawBtn.textContent = '바로 보기';
+    quickBtn.disabled = true;
+    slots.forEach((s) => s.replaceChildren());
+    live.textContent = '추첨을 시작해요.';
+
+    fillDrum(true);
+    mixing = !reduceMotion.matches;
+    wake();
+    const nums = pickSix();
+    await wait(1000);
+
+    const runs = [];
+    for (let i = 0; i < 6; i++) {
+      if (i) await wait(250);
+      takeBall(nums[i]);
+      const run = launch(nums[i], i);
+      runs.push(run.done);
+      await run.landedP;
+    }
+    await Promise.all(runs);
+    mixing = false;
+    wake();
+
+    await wait(250);
+    await sortTray();
+
+    const sorted = [...nums].sort((a, b) => a - b);
+    addGames([sorted]);
+    live.textContent = `뽑은 번호는 ${sorted.join(', ')}이에요.`;
+
+    busy = false;
+    skipping = false;
+    drawBtn.textContent = '다시 뽑기';
+    quickBtn.disabled = false;
+  }
+
+  function quickFive() {
+    const list = Array.from({ length: 5 }, () => pickSix().sort((a, b) => a - b));
+    addGames(list);
+    live.textContent = '5게임을 뽑았어요.';
+    toast('5게임을 뽑았어요');
+  }
+
+  /* ---------- 내 번호 (로또 용지) ---------- */
+  function load() {
+    try {
+      const g = JSON.parse(localStorage.getItem(STORE_KEY));
+      return Array.isArray(g) ? g.filter((x) => Array.isArray(x) && x.length === 6).slice(-5) : [];
+    } catch { return []; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(games)); } catch {}
+  }
+  let games = load();
+
+  function addGames(list) {
+    games = games.concat(list).slice(-5);
+    save();
+    renderSlip(list.length);
+  }
+
+  function renderSlip(fresh = 0) {
+    rowsEl.replaceChildren(...games.map((g, i) => {
+      const li = document.createElement('li');
+      if (i >= games.length - fresh) li.className = 'fresh';
+      const sr = document.createElement('span');
+      sr.className = 'sr-only';
+      sr.textContent = `${TAGS[i]}게임: ${g.join(', ')}`;
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.setAttribute('aria-hidden', 'true');
+      tag.textContent = TAGS[i];
+      const wrap = document.createElement('div');
+      wrap.className = 'row-balls';
+      g.forEach((n) => wrap.appendChild(makeBall(n)));
+      li.append(sr, tag, wrap);
+      return li;
+    }));
+    const has = games.length > 0;
+    emptyEl.hidden = has;
+    copyBtn.disabled = !has;
+    clearBtn.disabled = !has;
+  }
+
+  async function copyGames() {
+    const text = games.map((g, i) => `${TAGS[i]}: ${g.join(', ')}`).join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    toast('번호를 복사했어요');
+  }
+
+  function clearGames() {
+    games = [];
+    save();
+    renderSlip();
+    toast('번호를 지웠어요');
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  /* ---------- 시작 ---------- */
+  drawBtn.addEventListener('click', draw);
+  quickBtn.addEventListener('click', quickFive);
+  copyBtn.addEventListener('click', copyGames);
+  clearBtn.addEventListener('click', clearGames);
+
+  /* ---------- 번호별 당첨 통계 ---------- */
+  const DATA = window.LOTTO_DATA;
+  const statsState = { range: 'all', sort: 'num', bonus: false };
+  const freqEl = $('#freq');
+  const tipEl = $('#tip');
+  const fmtDate = (ymd) => `${ymd.slice(0, 4)}년 ${Number(ymd.slice(4, 6))}월 ${Number(ymd.slice(6, 8))}일`;
+
+  function renderLatest() {
+    const d = DATA.draws[DATA.draws.length - 1];
+    const box = $('#latest');
+    const h = document.createElement('h3');
+    h.textContent = `${d[0]}회 당첨번호`;
+    const small = document.createElement('small');
+    small.textContent = `${fmtDate(d[1])} 추첨`;
+    h.appendChild(small);
+    const balls = document.createElement('div');
+    balls.className = 'latest-balls';
+    d.slice(2, 8).forEach((n) => balls.appendChild(makeBall(n)));
+    const plus = document.createElement('span');
+    plus.className = 'plus';
+    plus.textContent = '+';
+    plus.setAttribute('aria-hidden', 'true');
+    balls.append(plus, makeBall(d[8]));
+    const sr = document.createElement('span');
+    sr.className = 'sr-only';
+    sr.textContent = `당첨번호 ${d.slice(2, 8).join(', ')}, 보너스 번호 ${d[8]}`;
+    box.replaceChildren(h, balls, sr);
+  }
+
+  function computeStats() {
+    const draws = statsState.range === 'all' ? DATA.draws : DATA.draws.slice(-Number(statsState.range));
+    const latestRound = DATA.draws[DATA.draws.length - 1][0];
+    const stats = Array.from({ length: 46 }, (_, n) => ({ n, count: 0, last: 0 }));
+    for (const d of draws) {
+      const nums = statsState.bonus ? d.slice(2, 9) : d.slice(2, 8);
+      for (const n of nums) { stats[n].count++; stats[n].last = d[0]; }
+    }
+    return { list: stats.slice(1), total: draws.length, from: draws[0][0], latestRound };
+  }
+
+  function renderStats() {
+    const { list, total, from, latestRound } = computeStats();
+    const max = Math.max(...list.map((s) => s.count)) || 1;
+    const byCount = [...list].sort((a, b) => b.count - a.count || a.n - b.n);
+    const most = byCount[0], least = byCount[byCount.length - 1];
+    const ordered = statsState.sort === 'count' ? byCount : list;
+
+    $('#summary').innerHTML = '';
+    const periodText = statsState.range === 'all' ? `1회부터 ${latestRound}회까지 ${total}번의 추첨에서` : `최근 ${total}회(${from}~${latestRound}회) 동안`;
+    $('#summary').append(
+      `${periodText} 가장 많이 나온 번호는 `,
+      Object.assign(document.createElement('strong'), { textContent: `${most.n}번(${most.count}회)` }),
+      ', 가장 적게 나온 번호는 ',
+      Object.assign(document.createElement('strong'), { textContent: `${least.n}번(${least.count}회)` }),
+      '이에요.'
+    );
+
+    freqEl.replaceChildren(...ordered.map((s) => {
+      const li = document.createElement('li');
+      li.tabIndex = 0;
+      li.dataset.n = s.n;
+      li.setAttribute('aria-label', `${s.n}번, ${s.count}회`);
+      const track = document.createElement('div');
+      track.className = 'bar-track';
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.style.width = (s.count / max * 100) + '%';
+      track.appendChild(bar);
+      const count = document.createElement('span');
+      count.className = 'count';
+      count.textContent = `${s.count}회`;
+      li.append(makeBall(s.n), track, count);
+      li._info = { ...s, total, latestRound };
+      return li;
+    }));
+  }
+
+  function showTip(li, x, y) {
+    const s = li._info;
+    const pct = (s.count / s.total * 100).toFixed(1);
+    tipEl.replaceChildren(
+      Object.assign(document.createElement('strong'), { textContent: `${s.count}회` }),
+      document.createTextNode(`${s.n}번이 ${s.total}번의 추첨 중 ${pct}%에서 나왔어요.`),
+      document.createElement('br'),
+      Object.assign(document.createElement('span'), {
+        textContent: s.last
+          ? `마지막으로 나온 회차: ${s.last}회${s.last === s.latestRound ? ' (이번 회차)' : ` (${s.latestRound - s.last}회 전)`}`
+          : '이 기간에는 한 번도 안 나왔어요.',
+      })
+    );
+    tipEl.hidden = false;
+    const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+    const left = Math.min(window.innerWidth - w - 8, Math.max(8, x + 14));
+    const top = y - h - 12 < 8 ? y + 18 : y - h - 12;
+    tipEl.style.left = left + 'px';
+    tipEl.style.top = top + 'px';
+  }
+  const hideTip = () => { tipEl.hidden = true; };
+
+  function setupStats() {
+    if (!DATA || !Array.isArray(DATA.draws) || !DATA.draws.length) {
+      $('#stats').querySelectorAll('.latest, .filters, .summary, .freq').forEach((el) => el.remove());
+      const p = document.createElement('p');
+      p.className = 'stats-error';
+      p.textContent = '통계 데이터를 불러오지 못했어요. lotto-data.js 파일이 index.html과 같은 폴더에 있는지 확인해 주세요.';
+      $('#statsIntro').after(p);
+      return;
+    }
+    $('#statsIntro').textContent = `지금까지 각 번호가 당첨번호로 몇 번 나왔는지 보여 줘요. 매주 토요일 추첨이 끝나면 새 회차가 더해져요.`;
+    renderLatest();
+    renderStats();
+
+    document.querySelectorAll('.seg button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.range ? 'range' : 'sort';
+        statsState[key] = btn.dataset[key];
+        btn.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        hideTip();
+        renderStats();
+      });
+    });
+    $('#bonusChk').addEventListener('change', (e) => { statsState.bonus = e.target.checked; hideTip(); renderStats(); });
+
+    freqEl.addEventListener('pointermove', (e) => {
+      const li = e.target.closest('li');
+      if (li) showTip(li, e.clientX, e.clientY); else hideTip();
+    });
+    // 휴대폰에서는 손가락을 떼도 설명이 남아 있게 해요 (스크롤하면 사라져요)
+    freqEl.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hideTip(); });
+    freqEl.addEventListener('focusin', (e) => {
+      const li = e.target.closest('li');
+      if (!li) return;
+      const r = li.getBoundingClientRect();
+      showTip(li, r.left + r.width / 2, r.top);
+    });
+    freqEl.addEventListener('focusout', hideTip);
+    window.addEventListener('scroll', hideTip, { passive: true });
+  }
+
+  measure();
+  fillDrum(true);
+  wake();
+  renderSlip();
+  setupStats();
+  new ResizeObserver(() => { measure(); wake(); }).observe(dome);
+})();
+</script>
+</body>
+</html>
