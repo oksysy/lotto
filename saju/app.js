@@ -19,34 +19,37 @@
   ];
 
   /* ---------- 입력값 주고받기 ---------- */
-  function toHash(v) {
+  // prefix: 궁합처럼 두 사람을 한 주소에 담을 때 'a', 'b'를 붙여 구분해요
+  function toHash(v, prefix = '') {
     const p = new URLSearchParams();
-    p.set('y', v.year); p.set('m', v.month); p.set('d', v.day);
-    p.set('tk', v.timeKnown ? 1 : 0);
-    if (v.timeKnown) { p.set('h', v.hour); p.set('mi', v.minute); }
-    p.set('c', v.calendar === 'lunar' ? 'l' : 's');
-    if (v.leap) p.set('lp', 1);
-    p.set('g', v.gender);
-    p.set('ct', v.city || 'seoul');
-    if (v.yaJasi) p.set('yj', 1);
-    if (v.correction === false) p.set('nc', 1);
-    if (v.name) p.set('n', v.name);
+    const set = (k, val) => p.set(prefix + k, val);
+    set('y', v.year); set('m', v.month); set('d', v.day);
+    set('tk', v.timeKnown ? 1 : 0);
+    if (v.timeKnown) { set('h', v.hour); set('mi', v.minute); }
+    set('c', v.calendar === 'lunar' ? 'l' : 's');
+    if (v.leap) set('lp', 1);
+    set('g', v.gender);
+    set('ct', v.city || 'seoul');
+    if (v.yaJasi) set('yj', 1);
+    if (v.correction === false) set('nc', 1);
+    if (v.name) set('n', v.name);
     return '#' + p.toString();
   }
-  function fromHash(hash = location.hash) {
+  function fromHash(hash = location.hash, prefix = '') {
     const p = new URLSearchParams(hash.replace(/^#/, ''));
-    const num = (k) => (p.has(k) ? Number(p.get(k)) : NaN);
+    const get = (k) => p.get(prefix + k);
+    const num = (k) => (p.has(prefix + k) ? Number(get(k)) : NaN);
     const v = {
       year: num('y'), month: num('m'), day: num('d'),
-      timeKnown: p.get('tk') !== '0',
+      timeKnown: get('tk') !== '0',
       hour: num('h'), minute: num('mi'),
-      calendar: p.get('c') === 'l' ? 'lunar' : 'solar',
-      leap: p.get('lp') === '1',
-      gender: p.get('g') === 'f' ? 'f' : 'm',
-      city: p.get('ct') || 'seoul',
-      yaJasi: p.get('yj') === '1',
-      correction: p.get('nc') !== '1',
-      name: (p.get('n') || '').slice(0, 12),
+      calendar: get('c') === 'l' ? 'lunar' : 'solar',
+      leap: get('lp') === '1',
+      gender: get('g') === 'f' ? 'f' : 'm',
+      city: get('ct') || 'seoul',
+      yaJasi: get('yj') === '1',
+      correction: get('nc') !== '1',
+      name: (get('n') || '').slice(0, 12),
     };
     if (!v.timeKnown) { v.hour = 12; v.minute = 0; }
     if ([v.year, v.month, v.day, v.hour, v.minute].some((x) => !Number.isFinite(x))) return null;
@@ -345,6 +348,11 @@
       para('항목을 고르면 복도령이 하나씩 자세히 풀어 드려요.', 'lede'),
       el('div', { style: 'margin-top:14px' }, topicList(s, v)));
 
+    parts.push(el('h2', { class: 'section-title' }, '복도령에게 더 물어보기'),
+      el('ul', { class: 'topics', style: 'margin-top:14px' },
+        el('li', {}, el('a', { href: `today.html${toHash(v)}` }, el('b', {}, '오늘의 운세'), el('span', {}, '오늘 하루의 재물, 연애, 일, 건강을 별점으로 봐요'))),
+        el('li', {}, el('a', { href: `gunghap.html${toHash(v, 'a')}` }, el('b', {}, '궁합 보기'), el('span', {}, '마음에 둔 사람과 나의 인연을 점수로 봐요')))));
+
     parts.push(el('div', { class: 'actions' },
       el('a', { class: 'btn', href: `index.html${toHash(v)}` }, '입력 정보 고치기'),
       Object.assign(el('button', { class: 'btn', type: 'button' }, '이 결과 링크 복사'), { onclick: () => copyLink() })));
@@ -572,16 +580,352 @@
       el('div', { class: 'actions' }, el('a', { class: 'btn', href: `result.html${hash}` }, '사주 원국 다시 보기')));
   }
 
+  /* ---------- 간단 입력 양식 (궁합, 오늘의 운세) ---------- */
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  function personFields(p, title, prefill) {
+    const id = (k) => `${p}-${k}`;
+    const radio = (name, value, label, checked) => el('label', {},
+      el('input', { type: 'radio', name: id(name), value, checked: checked || null }), el('span', {}, label));
+    const month = el('select', { class: 'select', id: id('month'), 'aria-label': `${title} 태어난 달` }, el('option', { value: '' }, '월'));
+    for (let m = 1; m <= 12; m++) month.append(el('option', { value: m }, `${m}월`));
+    const day = el('select', { class: 'select', id: id('day'), 'aria-label': `${title} 태어난 날` }, el('option', { value: '' }, '일'));
+    for (let d = 1; d <= 31; d++) day.append(el('option', { value: d }, `${d}일`));
+    const leap = el('input', { type: 'checkbox', id: id('leap') });
+    const leapWrap = el('label', { class: 'check', hidden: true }, leap, ' 윤달이에요');
+    const time = el('input', { class: 'input', id: id('time'), type: 'time', step: '60', 'aria-label': `${title} 태어난 시간` });
+    const noTime = el('input', { type: 'checkbox', id: id('notime') });
+    const year = el('input', { class: 'input', id: id('year'), type: 'number', inputmode: 'numeric', min: '1920', max: '2050', placeholder: '태어난 해', 'aria-label': `${title} 태어난 해` });
+    const name = el('input', { class: 'input', id: id('name'), maxlength: '12', autocomplete: 'off', placeholder: '풀이에서 불러 드릴 이름' });
+    const box = el('fieldset', { class: 'person-box' },
+      el('legend', {}, title),
+      el('div', { class: 'field' }, el('label', { for: id('name') }, '이름 ', el('span', { class: 'muted' }, '(선택)')), name),
+      el('div', { class: 'field' }, el('span', { class: 'label' }, '성별'),
+        el('div', { class: 'seg', role: 'radiogroup', 'aria-label': `${title} 성별` }, radio('gender', 'm', '남성'), radio('gender', 'f', '여성'))),
+      el('div', { class: 'field' }, el('span', { class: 'label' }, '생년월일'),
+        el('div', { class: 'row' }, el('div', { class: 'seg', role: 'radiogroup', 'aria-label': `${title} 양력 음력` }, radio('cal', 'solar', '양력', true), radio('cal', 'lunar', '음력')), leapWrap),
+        el('div', { class: 'date-row' }, year, month, day)),
+      el('div', { class: 'field' }, el('label', { for: id('time') }, '태어난 시간'), time,
+        el('label', { class: 'check' }, noTime, ' 태어난 시간을 몰라요')));
+    const sync = () => {
+      leapWrap.hidden = box.querySelector(`input[name="${id('cal')}"]:checked`).value !== 'lunar';
+      time.disabled = noTime.checked;
+    };
+    box.addEventListener('change', sync);
+    if (prefill) {
+      name.value = prefill.name;
+      box.querySelector(`input[name="${id('gender')}"][value="${prefill.gender}"]`).checked = true;
+      box.querySelector(`input[name="${id('cal')}"][value="${prefill.calendar}"]`).checked = true;
+      leap.checked = prefill.leap;
+      year.value = prefill.year; month.value = prefill.month; day.value = prefill.day;
+      noTime.checked = !prefill.timeKnown;
+      if (prefill.timeKnown) time.value = `${String(prefill.hour).padStart(2, '0')}:${String(prefill.minute).padStart(2, '0')}`;
+      sync();
+    }
+    return box;
+  }
+
+  function readPerson(p, root) {
+    const q = (k) => root.querySelector(`#${p}-${k}`);
+    const checked = (k) => (root.querySelector(`input[name="${p}-${k}"]:checked`) || {}).value;
+    const v = {
+      name: q('name').value.trim().slice(0, 12),
+      gender: checked('gender'),
+      calendar: checked('cal') || 'solar',
+      year: Number(q('year').value), month: Number(q('month').value), day: Number(q('day').value),
+      timeKnown: !q('notime').checked,
+      city: 'seoul',
+    };
+    v.leap = v.calendar === 'lunar' && q('leap').checked;
+    if (!v.timeKnown) { v.hour = 12; v.minute = 0; }
+    else if (q('time').value) { const [h, mi] = q('time').value.split(':').map(Number); v.hour = h; v.minute = mi; }
+    return v;
+  }
+
+  function validate(v, label = '') {
+    const pre = label ? `${label}의 ` : '';
+    if (!v.gender) return `${pre}성별을 골라 주세요.`;
+    if (!Number.isInteger(v.year) || v.year < 1920 || v.year > 2050) return `${pre}태어난 해를 1920년부터 2050년 사이로 적어 주세요.`;
+    if (!v.month || !v.day) return `${pre}태어난 달과 날을 골라 주세요.`;
+    if (v.calendar === 'solar') {
+      const g = E.fromJDN(E.jdnOf(v.year, v.month, v.day));
+      if (g.month !== v.month) return `${v.year}년 ${v.month}월에는 ${v.day}일이 없어요.`;
+    }
+    if (v.timeKnown && v.hour === undefined) return `${pre}태어난 시간을 적거나 "태어난 시간을 몰라요"를 골라 주세요.`;
+    const r = calc(v);
+    if (r.error) return (label ? `${label}: ` : '') + r.error;
+    return null;
+  }
+
+  const starsEl = (n, label) => el('span', { class: 'stars', role: 'img', 'aria-label': `${label} 5점 만점에 ${n}점` },
+    '★'.repeat(n), el('span', { class: 'off', 'aria-hidden': 'true' }, '★'.repeat(5 - n)));
+
+  /* ---------- 궁합 ---------- */
+  function initGunghapForm() {
+    const form = $('#ghForm');
+    $('#ghPeople').append(
+      personFields('a', '나', fromHash(location.hash, 'a')),
+      personFields('b', '상대', fromHash(location.hash, 'b')));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const va = readPerson('a', form), vb = readPerson('b', form);
+      const err = validate(va, '나') || validate(vb, '상대');
+      $('#ghError').textContent = err || '';
+      if (err) return;
+      location.href = `gunghap-result.html${toHash(va, 'a')}&${toHash(vb, 'b').slice(1)}`;
+    });
+  }
+
+  // 이름 뒤에 받침에 맞는 조사를 붙여요. 이름이 없으면 '나', '상대'로 불러요.
+  function fillNames(text, a, b) {
+    return text.replace(/\{(A|B)(의|는|가|를|와)?\}/g, (_, who2, j) => {
+      const label = who2 === 'A' ? a : b;
+      if (!j || j === '의') return label + (j || '');
+      if (label === '나' && j === '가') return '내가';
+      const pairs = { 는: ['은', '는'], 가: ['이', '가'], 를: ['을', '를'], 와: ['과', '와'] };
+      return particle(label, pairs[j][0], pairs[j][1]);
+    });
+  }
+
+  function gunghapAnalyze(va, vb) {
+    const A = calc(va), B = calc(vb);
+    const a = va.name ? `${va.name}님` : '나', b = vb.name ? `${vb.name}님` : '상대';
+    const G = T.gunghap;
+    const fill = (t) => fillNames(t, a, b);
+    let sum = 0;
+
+    // 1. 마음 궁합: 일간
+    const sa = A.dayStem, sb = B.dayStem;
+    let stemText, stemStars;
+    if (Math.abs(sa - sb) === 5) { stemText = G.stem.합; sum += 18; stemStars = 5; }
+    else {
+      const rel = mod(E.STEM_EL[sb] - E.STEM_EL[sa], 5);
+      if (rel === 0) { stemText = G.stem.same; sum += 4; stemStars = 3; }
+      else if (rel === 1) { stemText = fill(G.stem.AgenB); sum += 10; stemStars = 4; }
+      else if (rel === 4) { stemText = fillNames(G.stem.AgenB, b, a); sum += 10; stemStars = 4; }
+      else if (rel === 2) { stemText = fill(G.stem.AcontrolB); sum -= 4; stemStars = 2; }
+      else { stemText = fillNames(G.stem.AcontrolB, b, a); sum -= 4; stemStars = 2; }
+    }
+
+    // 2. 생활 궁합: 배우자 자리(일지)
+    const PTS = { 육합: 12, 삼합: 8, 충: -12, 원진: -8, 형: -6 };
+    const STARS = { 육합: 5, 삼합: 4, 충: 1, 원진: 2, 형: 2 };
+    const ORDER = ['충', '육합', '원진', '삼합', '형'];
+    const dbA = A.cells[1].branch, dbB = B.cells[1].branch;
+    const dRel = E.branchRelations(dbA, dbB);
+    dRel.forEach((r) => { sum += PTS[r] || 0; });
+    const dKey = ORDER.find((r) => dRel.includes(r)) || (dbA === dbB ? 'same' : 'none');
+    if (dKey === 'same') sum += 2;
+    const branchStars = STARS[dKey] || 3;
+
+    // 3. 띠 궁합
+    const ZP = { 육합: 6, 삼합: 6, 충: -6, 원진: -5, 형: -3 };
+    const yRel = E.branchRelations(A.cells[3].branch, B.cells[3].branch);
+    yRel.forEach((r) => { sum += ZP[r] || 0; });
+    const yKey = ORDER.find((r) => yRel.includes(r)) || 'none';
+    const zodiacStars = { 육합: 5, 삼합: 5, 충: 2, 원진: 2, 형: 3, none: 3 }[yKey];
+
+    // 4. 오행 궁합: 서로 부족한 기운을 채워 주는지
+    const fillsA = [], fillsB = [], bothLack = [];
+    for (let i = 0; i < 5; i++) {
+      if (A.elements[i] === 0 && B.elements[i] > 0) fillsA.push(i);
+      if (B.elements[i] === 0 && A.elements[i] > 0) fillsB.push(i);
+      if (A.elements[i] === 0 && B.elements[i] === 0) bothLack.push(i);
+    }
+    sum += Math.min(12, (fillsA.length + fillsB.length) * 3) - bothLack.length * 2;
+    const elementStars = Math.max(1, Math.min(5, 2 + fillsA.length + fillsB.length - bothLack.length));
+    const elTexts = [];
+    if (fillsA.length) elTexts.push(fill(`{B는} {A}에게 부족한 ${fillsA.map(elName).join(', ')} 기운을 채워 줘요.`));
+    if (fillsB.length) elTexts.push(fill(`{A는} {B}에게 부족한 ${fillsB.map(elName).join(', ')} 기운을 채워 줘요.`));
+    if (bothLack.length) elTexts.push(`두 사람 모두 ${bothLack.map(elName).join(', ')} 기운이 부족해요. ${T.elements[bothLack[0]].habit}처럼 이 기운을 함께 채우는 활동을 해 보세요.`);
+    if (!elTexts.length) elTexts.push('두 사람 모두 오행이 고르게 갖춰져 있어, 서로에게 기대기보다 각자의 힘으로 나란히 걷는 관계예요.');
+
+    // 5. 인연의 별: 상대의 일간이 나에게 배우자의 별인지
+    const starTexts = [];
+    const starOf = (v) => (v.gender === 'f' ? 3 : 2);
+    if (E.godGroup(sa, sb) === starOf(va)) { sum += 5; starTexts.push(fill(`{B의} 일간은 {A}에게 ${va.gender === 'f' ? '관성' : '재성'}, 곧 배우자의 별이 돼요. {A는} {B}에게서 자연스럽게 인연의 끌림을 느껴요.`)); }
+    if (E.godGroup(sb, sa) === starOf(vb)) { sum += 5; starTexts.push(fill(`{A의} 일간은 {B}에게 ${vb.gender === 'f' ? '관성' : '재성'}, 곧 배우자의 별이 돼요. {B는} {A}에게서 든든한 인연을 느껴요.`)); }
+
+    const score = Math.max(45, Math.min(98, Math.round(62 + sum)));
+    const grade = G.grades.find(([min]) => score >= min);
+    const weakest = [['stem', stemStars], ['branch', branchStars], ['element', elementStars]].sort((x, y) => x[1] - y[1])[0];
+    const advice = weakest[1] <= 2 ? G.advice[weakest[0]] : G.advice.good;
+    return {
+      A, B, a, b, score, grade, advice,
+      parts: [
+        { title: '마음 궁합', sub: '두 사람의 일간', stars: stemStars, texts: [stemText] },
+        { title: '생활 궁합', sub: '배우자 자리(일지)', stars: branchStars, texts: [G.branch[dKey]] },
+        { title: '띠 궁합', sub: `${A.zodiac}띠와 ${B.zodiac}띠`, stars: zodiacStars, texts: [G.zodiac[yKey]] },
+        { title: '오행 궁합', sub: '서로 채워 주는 기운', stars: elementStars, texts: elTexts },
+      ],
+      starTexts,
+    };
+  }
+
+  function personMini(s, label) {
+    const dm = T.dayMaster[s.dayStem];
+    return el('div', { class: 'pair-person' },
+      el('div', { class: `tile el-${E.STEM_EL[s.dayStem]}` }, el('b', {}, E.STEMS_H[s.dayStem])),
+      el('div', {}, el('b', {}, label), el('div', { class: 'muted' }, `${dm.name}, ${s.zodiac}띠`)));
+  }
+
+  function initGunghapResult() {
+    const root = $('#ghResult');
+    const va = fromHash(location.hash, 'a'), vb = fromHash(location.hash, 'b');
+    if (!va || !vb || calc(va).error || calc(vb).error) return showInvalid(root);
+    const r = gunghapAnalyze(va, vb);
+    const title = fillNames('{A와} {B의} 궁합', r.a, r.b);
+    document.title = `${title} | 복도령의 사주카페`;
+    $('#ghTitle').textContent = title;
+    const hashA = toHash(va), hashB = toHash(vb);
+    root.replaceChildren(...[
+      el('section', { class: 'card score-card', 'aria-labelledby': 'scoreTitle' },
+        el('div', { class: 'pair' }, personMini(r.A, r.a), el('span', { class: 'pair-and', 'aria-hidden': 'true' }, '와'), personMini(r.B, r.b)),
+        el('p', { class: 'score' }, el('b', {}, String(r.score)), '점'),
+        el('h2', { id: 'scoreTitle' }, r.grade[1]),
+        para(r.grade[2])),
+      ...r.parts.map((p) => el('section', { class: 'card' },
+        el('h2', {}, p.title), el('p', { class: 'muted part-sub' }, p.sub, ' ', starsEl(p.stars, p.title)),
+        ...p.texts.map((t) => para(t)))),
+      r.starTexts.length ? el('section', { class: 'card' }, el('h2', {}, '인연의 별'), ...r.starTexts.map((t) => para(t))) : null,
+      el('section', { class: 'card' }, el('h2', {}, '복도령의 조언'), el('p', { class: 'say' }, r.advice),
+        para('궁합은 두 사람의 기운이 어떻게 어우러지는지 보는 참고일 뿐이에요. 관계는 두 사람이 함께 만들어 가는 것이에요.', 'note')),
+      el('h2', { class: 'section-title' }, '각자의 사주 자세히 보기'),
+      el('ul', { class: 'topics', style: 'margin-top:14px' },
+        el('li', {}, el('a', { href: `result.html${hashA}` }, el('b', {}, `${r.a}의 사주`), el('span', {}, '타고난 본성과 상세 풀이'))),
+        el('li', {}, el('a', { href: `result.html${hashB}` }, el('b', {}, `${r.b}의 사주`), el('span', {}, '타고난 본성과 상세 풀이')))),
+      el('div', { class: 'actions' },
+        el('a', { class: 'btn', href: `gunghap.html${toHash(va, 'a')}` }, '다른 사람과 궁합 보기'),
+        Object.assign(el('button', { class: 'btn', type: 'button' }, '이 결과 링크 복사'), { onclick: () => copyLink() })),
+    ].filter(Boolean));
+  }
+
+  /* ---------- 오늘의 운세 ---------- */
+  const SAVE_KEY = 'bokdoryeong-today';
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const savedHash = () => { try { return localStorage.getItem(SAVE_KEY); } catch { return null; } };
+
+  function kstDate(offsetDays = 0) {
+    const d = new Date(Date.now() + 9 * 3600e3 + offsetDays * 86400e3);
+    return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate(), dow: d.getUTCDay() };
+  }
+
+  function dailyLuck(s, date) {
+    const p = E.ganzhi(mod(E.jdnOf(date.year, date.month, date.day) + 49, 60));
+    const god = E.tenGod(s.dayStem, p.stem);
+    const D = T.daily[god];
+    const stars = [...D.stars];
+    const adj = (i, d) => { stars[i] = Math.max(1, Math.min(5, stars[i] + d)); };
+    const notes = [];
+    const rels = E.branchRelations(p.branch, s.cells[1].branch);
+    if (rels.includes('충')) { adj(0, -1); adj(2, -1); adj(4, -1); notes.push(T.daily.branch.충); }
+    if (rels.includes('육합')) { adj(0, 1); adj(2, 1); notes.push(T.daily.branch.육합); }
+    else if (rels.includes('삼합')) { adj(0, 1); adj(3, 1); notes.push(T.daily.branch.삼합); }
+    if (rels.includes('원진')) { adj(2, -1); notes.push(T.daily.branch.원진); }
+    if (rels.includes('형')) { adj(0, -1); notes.push(T.daily.branch.형); }
+    if (E.STEM_EL[p.stem] === s.yongsin || E.BRANCH_EL[p.branch] === s.yongsin) {
+      adj(0, 1); adj(1, 1);
+      notes.push(`오늘은 나에게 필요한 ${elName(s.yongsin)} 기운이 들어오는 날이라 일이 한결 수월하게 풀려요.`);
+    }
+    const seed = p.idx * 7 + s.cells[1].idx * 13 + s.dayStem;
+    const ys = T.elements[s.yongsin];
+    const nums = [...new Set([...ys.numbers, (seed % 45) + 1])].sort((x, y) => x - y);
+    return { p, god, D, stars, notes, saying: T.daily.sayings[seed % T.daily.sayings.length], nums, color: ys.color.split(',')[0], direction: ys.direction };
+  }
+
+  function renderTodayForm(root, prefill) {
+    $('#todayTitle').textContent = '오늘의 운세';
+    $('#todaySub').textContent = '생년월일을 알려 주시면 오늘 하루의 운을 복도령이 짚어 드려요.';
+    const form = el('form', { class: 'card form', novalidate: true },
+      el('h2', {}, '생년월일을 알려 주세요'),
+      personFields('t', '나', prefill),
+      el('label', { class: 'check', style: 'margin:4px 0 14px' }, el('input', { type: 'checkbox', id: 'saveMe' }), ' 다음에도 바로 보기 (이 기기에만 저장)'),
+      el('p', { class: 'error', id: 'todayError', role: 'alert' }),
+      el('button', { class: 'btn primary', type: 'submit' }, '오늘의 운세 보기'),
+      para('입력한 정보는 서버로 보내지 않아요. 저장을 고르면 이 기기의 브라우저에만 남고, 언제든 지울 수 있어요.', 'note'));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = readPerson('t', form);
+      const err = validate(v);
+      $('#todayError').textContent = err || '';
+      if (err) return;
+      const hash = toHash(v);
+      if ($('#saveMe').checked) { try { localStorage.setItem(SAVE_KEY, hash); } catch {} }
+      if (location.hash === hash) initToday(); else location.hash = hash;
+    });
+    root.replaceChildren(form);
+  }
+
+  function initToday(forceForm) {
+    const root = $('#today');
+    let hash = location.hash;
+    if (!fromHash(hash) && savedHash() && fromHash(savedHash())) hash = savedHash();
+    const v = fromHash(hash);
+    const s = v && calc(v);
+    if (forceForm || !s || s.error) return renderTodayForm(root, forceForm ? null : v);
+    const today = kstDate(), tomorrow = kstDate(1);
+    const L = dailyLuck(s, today), N = dailyLuck(s, tomorrow);
+    const isSaved = savedHash() === toHash(v);
+    $('#todayTitle').textContent = `${who(v)}의 오늘의 운세`;
+    $('#todaySub').textContent = `${today.year}년 ${today.month}월 ${today.day}일 ${DOW[today.dow]}요일, 오늘의 일진은 ${E.pillarName(L.p)}(${E.pillarHanja(L.p)})일이에요.`;
+    document.title = `${who(v)}의 오늘의 운세 | 복도령의 사주카페`;
+    const LABELS = ['재물', '연애', '일과 공부', '건강'];
+    const KEYS = ['money', 'love', 'work', 'health'];
+    const saveBtn = el('button', { class: 'btn', type: 'button' }, isSaved ? '저장한 생일 지우기' : '다음에도 바로 보기 (이 기기에 저장)');
+    saveBtn.onclick = () => {
+      try {
+        if (isSaved) { localStorage.removeItem(SAVE_KEY); toast('저장한 생일을 지웠어요'); }
+        else { localStorage.setItem(SAVE_KEY, toHash(v)); toast('이 기기에 저장했어요'); }
+      } catch {}
+      initToday();
+    };
+    const otherBtn = el('button', { class: 'btn', type: 'button' }, '다른 생년월일로 보기');
+    otherBtn.onclick = () => { history.replaceState(null, '', location.pathname); initToday(true); window.scrollTo(0, 0); };
+    root.replaceChildren(
+      el('section', { class: 'card', 'aria-labelledby': 'totalTitle' },
+        el('h2', { id: 'totalTitle' }, '오늘의 총운'),
+        el('p', { class: 'big-stars' }, starsEl(L.stars[0], '오늘의 총운')),
+        el('ul', { class: 'keywords' }, T.tenGods[L.god].keywords.map((k) => el('li', { class: 'chip' }, k))),
+        para(L.D.summary), ...L.notes.map((t) => para(t))),
+      el('section', { class: 'card', 'aria-labelledby': 'areaTitle' },
+        el('h2', { id: 'areaTitle' }, '분야별 운세'),
+        el('dl', { class: 'areas' }, KEYS.map((k, i) => el('div', {},
+          el('dt', {}, LABELS[i], ' ', starsEl(L.stars[i + 1], LABELS[i])), el('dd', {}, L.D[k]))))),
+      el('section', { class: 'card', 'aria-labelledby': 'luckyTitle' },
+        el('h2', { id: 'luckyTitle' }, '오늘의 행운'),
+        el('dl', { class: 'lucky' },
+          el('div', {}, el('dt', {}, '행운의 색'), el('dd', {}, L.color)),
+          el('div', {}, el('dt', {}, '행운의 숫자'), el('dd', {}, L.nums.join(', '))),
+          el('div', {}, el('dt', {}, '행운의 방향'), el('dd', {}, L.direction))),
+        el('p', {}, el('a', { class: 'link-arrowless', href: '../index.html' }, '행운의 숫자를 품고 복도령에게 로또 번호 점지받기'))),
+      el('section', { class: 'card' }, el('h2', {}, '복도령의 한마디'), el('p', { class: 'say serif saying' }, L.saying)),
+      el('section', { class: 'card' },
+        el('h2', {}, `내일 미리 보기 (${tomorrow.month}월 ${tomorrow.day}일)`),
+        el('p', {}, starsEl(N.stars[0], '내일의 총운')),
+        para(N.D.summary)),
+      el('h2', { class: 'section-title' }, '복도령에게 더 물어보기'),
+      el('ul', { class: 'topics', style: 'margin-top:14px' },
+        el('li', {}, el('a', { href: `result.html${toHash(v)}` }, el('b', {}, '내 사주 전체 보기'), el('span', {}, '타고난 본성과 상세 풀이 7가지'))),
+        el('li', {}, el('a', { href: `gunghap.html${toHash(v, 'a')}` }, el('b', {}, '궁합 보기'), el('span', {}, '마음에 둔 사람과 나의 인연')))),
+      el('div', { class: 'actions' }, saveBtn, otherBtn),
+      para('오늘의 운세는 그날의 일진과 내 사주의 관계로 본 참고용 풀이예요.', 'note'));
+  }
+
   // 주소의 # 부분만 바뀌어도 다시 그려요
   window.addEventListener('hashchange', () => {
     if ($('#result')) initResult();
     if ($('#detail')) { initDetail(); window.scrollTo(0, 0); }
+    if ($('#ghResult')) initGunghapResult();
+    if ($('#today')) initToday();
   });
 
   document.addEventListener('DOMContentLoaded', () => {
     if ($('#sajuForm')) initForm();
     if ($('#result')) initResult();
     if ($('#detail')) initDetail();
+    if ($('#ghForm')) initGunghapForm();
+    if ($('#ghResult')) initGunghapResult();
+    if ($('#today')) initToday();
   });
 
   window.SajuApp = { toHash, fromHash, calc };

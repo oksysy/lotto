@@ -204,6 +204,35 @@ details.advanced .field { margin-top: 12px; }
 .pager a { color: var(--moon-soft); font-weight: 600; text-decoration: none; }
 .pager a:hover { text-decoration: underline; }
 
+/* 간단 입력 양식 */
+.person-box { margin: 0 0 18px; padding: 16px 14px 4px; border: 1.5px solid var(--line); border-radius: 10px; background: #FBF8F1; }
+.person-box legend { padding: 0 6px; font-family: "Song Myung", serif; font-size: 1.25rem; }
+@media (min-width: 760px) { .people { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .people .person-box { margin: 0 0 18px; } }
+
+/* 별점 */
+.stars { color: var(--earth); letter-spacing: 1px; white-space: nowrap; }
+.stars .off { color: #DDD3C0; }
+.big-stars { margin: 0 0 10px; font-size: 1.9rem; line-height: 1.2; }
+.areas { display: grid; gap: 10px; margin: 0; }
+.areas div { padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.areas dt { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+.areas dd { margin: 4px 0 0; }
+.saying { font-size: 1.25rem; line-height: 1.6; }
+.part-sub { margin-top: -6px !important; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+
+/* 궁합 점수 */
+.score-card { text-align: center; }
+.score-card p { margin-left: auto; margin-right: auto; }
+.pair { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; margin-bottom: 8px; }
+@media (min-width: 520px) { .pair { flex-direction: row; gap: 16px; } }
+.pair-person { display: flex; align-items: center; gap: 10px; text-align: left; }
+.pair-person .tile { width: 56px; }
+.pair-person .tile b { font-size: 1.9rem; }
+.pair-and { color: var(--muted); }
+.score { margin: 10px 0 0 !important; font-family: "Song Myung", serif; font-size: 1.4rem; color: var(--seal); }
+.score b { font-weight: 400; font-size: clamp(3.6rem, 18vw, 5rem); line-height: 1; }
+.score-card h2 { margin: 4px 0 6px; font-size: 1.9rem; }
+
 /* 사주 기초 설명 */
 .learn h2 { color: var(--ink); }
 .learn dl { display: grid; gap: 10px; margin: 0; }

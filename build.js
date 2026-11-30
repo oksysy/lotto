@@ -73,7 +73,7 @@ ${FONTS}
 <body>
 <header class="top">
   <a class="home" href="${base}index.html"><span class="seal" aria-hidden="true">福</span>${SITE_NAME}</a>
-  <nav><a href="${base}saju/index.html">사주 풀이</a><a href="${base}index.html">로또 점지</a><a href="${base}round/index.html">회차별 당첨번호</a></nav>
+  <nav><a href="${base}saju/index.html">사주 풀이</a><a href="${base}saju/today.html">오늘의 운세</a><a href="${base}index.html">로또 점지</a><a href="${base}round/index.html">회차별 당첨번호</a></nav>
 </header>`;
 }
 
@@ -235,6 +235,8 @@ const DOCS = [
   <h2>제공하는 것</h2>
   <ul>
     <li><strong>사주 풀이</strong>: 생년월일과 태어난 시간으로 사주팔자를 뽑고, 성격, 재물운, 직업, 연애, 건강, 올해 운세, 대운을 풀어 드려요.</li>
+    <li><strong>궁합</strong>: 두 사람의 사주로 마음, 생활, 띠, 오행 궁합을 점수와 함께 풀어 드려요.</li>
+    <li><strong>오늘의 운세</strong>: 그날의 일진과 내 사주로 총운, 재물, 연애, 일, 건강을 별점으로 알려 드려요.</li>
     <li><strong>로또 번호 점지</strong>: 1부터 45까지 숫자 중 6개를 무작위로 뽑아 드려요. 한 번에 5게임을 받을 수도 있어요.</li>
     <li><strong>번호별 당첨 통계</strong>: 각 번호가 지금까지 당첨번호로 몇 번 나왔는지 기간별로 볼 수 있어요.</li>
     <li><strong>회차별 당첨번호</strong>: 모든 회차의 당첨번호, 등수별 당첨금, 번호 분석을 볼 수 있어요.</li>
@@ -266,6 +268,7 @@ const DOCS = [
 
   <h2>2. 이용자의 기기에 저장되는 정보</h2>
   <p>"내 번호"에 보이는 최근 5게임의 번호는 이용자의 브라우저 저장공간(로컬 스토리지)에만 저장돼요. 이 정보는 사이트 서버로 전송되지 않으며, "지우기" 버튼을 누르거나 브라우저의 사이트 데이터를 삭제하면 지워져요.</p>
+  <p>오늘의 운세에서 "다음에도 바로 보기"를 고르면, 입력한 이름과 생년월일시가 같은 방식으로 이용자의 브라우저 저장공간에만 저장돼요. 이 정보도 서버로 전송되지 않으며, "저장한 생일 지우기" 버튼이나 브라우저의 사이트 데이터 삭제로 언제든 지울 수 있어요.</p>
 
   <h2>3. 쿠키와 광고</h2>
   <p>사이트는 Google 애드센스 등 제3자 광고 서비스를 이용할 수 있어요. Google을 포함한 제3자 광고 업체는 쿠키를 사용해 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 보여 줄 수 있어요.</p>
@@ -343,6 +346,8 @@ const lastmod = isoDate(latest[1]);
 const urls = [
   `  <url><loc>${SITE_URL}/</loc><lastmod>${lastmod}</lastmod></url>`,
   `  <url><loc>${SITE_URL}/saju/</loc></url>`,
+  `  <url><loc>${SITE_URL}/saju/gunghap</loc></url>`,
+  `  <url><loc>${SITE_URL}/saju/today</loc></url>`,
   `  <url><loc>${SITE_URL}/round/</loc><lastmod>${lastmod}</lastmod></url>`,
   ...(CONTACT_EMAIL ? DOCS.map((doc) => `  <url><loc>${SITE_URL}/${doc.slug}</loc></url>`) : []),
   ...draws.map((d) => `  <url><loc>${SITE_URL}/round/${d[0]}</loc><lastmod>${isoDate(d[0] === latest[0] ? d[1] : draws[d[0]][1])}</lastmod></url>`),
