@@ -40,6 +40,88 @@ const AUTO = {
   },
 };
 
+// 한국 시각으로 바꾼 Date (getUTC... 로 읽어요)
+const kst = (jd) => new Date(Math.round((jd - 2440587.5) * 1440 + 540) * 60000);
+const when = (t) => `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${t.toISOString().slice(11, 16)}`;
+const WEEK = '일월화수목금토';
+const dayPillar = (y, m, d) => E.ganzhi((E.jdnOf(y, m, d) + 49) % 60);
+const NAPEUM = '해중금 노중화 대림목 노방토 검봉금 산두화 간하수 성두토 백랍금 양류목 천중수 옥상토 벽력화 송백목 장류수 사중금 산하화 평지목 벽상토 금박금 복등화 천하수 대역토 차천금 상자목 대계수 사중토 천상화 석류목 대해수'.split(' ');
+const row = (...c) => '| ' + c.join(' | ') + ' |';
+
+Object.assign(AUTO, {
+  saewoon2027: () => [row('일간', '천간 정(丁)', '지지 미(未)', '십이운성'),
+    ...E.STEMS.map((n, s) => row('**' + n + '**', E.tenGod(s, 3), E.tenGod(s, 5), E.stage(s, 7)))],
+  months2027: () => {
+    const rows = [row('월', '간지', '시작하는 시각'), row('1월 무렵', '신축 (병오년)', '2027년 ' + when(kst(E.termInYear(285, 2027))) + ' (소한)')];
+    for (let i = 0; i < 12; i++) {
+      const lon = (315 + 30 * i) % 360;
+      const y = i === 11 ? 2028 : 2027;
+      rows.push(row((i === 11 ? 1 : i + 2) + '월 무렵', '**' + E.STEMS[(8 + i) % 10] + E.BRANCHES[(2 + i) % 12] + '**', y + '년 ' + when(kst(E.termInYear(lon, y))) + ' (' + E.SOLAR_TERMS[lon / 15] + ')'));
+    }
+    return rows;
+  },
+  terms2027: () => {
+    const c = [];
+    for (let i = 0; i < 24; i++) {
+      const lon = (285 + 15 * i) % 360;
+      const n = E.SOLAR_TERMS[lon / 15];
+      c.push([i % 2 ? n : '**' + n + '**', when(kst(E.termInYear(lon, 2027)))]);
+    }
+    const rows = [row('절기', '시각', '절기', '시각')];
+    for (let i = 0; i < 24; i += 2) rows.push(row(...c[i], ...c[i + 1]));
+    return rows;
+  },
+  gapja: () => {
+    const rows = [row('순서', '간지', '납음오행')];
+    const name = (i) => E.pillarName(E.ganzhi(i)) + '(' + E.pillarHanja(E.ganzhi(i)) + ')';
+    for (let i = 0; i < 60; i += 2) rows.push(row((i + 1) + ', ' + (i + 2), name(i) + ', ' + name(i + 1), NAPEUM[i / 2]));
+    return rows;
+  },
+  jijanggan: () => [row('지지', '여기', '중기', '정기'), ...E.BRANCHES.map((n, b) => {
+    const h = E.HIDDEN[b].map((x) => E.STEMS[x] + '(' + E.ELEMENTS[E.STEM_EL[x]] + ')');
+    return row('**' + n + '(' + E.BRANCHES_H[b] + ')**', h[0], h.length === 3 ? h[1] : '-', h[h.length - 1]);
+  })],
+  stages: () => [row('일간', ...E.BRANCHES), ...E.STEMS.map((n, s) => row('**' + n + '**', ...E.BRANCHES.map((_, b) => E.stage(s, b))))],
+  sonless: () => {
+    const rows = [row('월', '손 없는 날')];
+    for (let m = 1; m <= 12; m++) {
+      const out = [];
+      for (let d = 1; d <= new Date(Date.UTC(2027, m, 0)).getUTCDate(); d++) {
+        if (![9, 0].includes(E.solarToLunar(2027, m, d).day % 10)) continue;
+        const w = new Date(Date.UTC(2027, m - 1, d)).getUTCDay();
+        const t = d + '일(' + WEEK[w] + ')';
+        out.push(w % 6 ? t : '**' + t + '**');
+      }
+      rows.push(row(m + '월', out.join(', ')));
+    }
+    return rows;
+  },
+  may2027: () => {
+    const CHUNG = { 0: '신랑의 띠와 충', 10: '신랑의 일지와 충', 2: '신부의 띠와 충', 1: '신부의 일지와 충' };
+    const rows = [row('날짜', '일진', '판단')];
+    for (let d = 1; d <= 31; d++) {
+      const w = new Date(Date.UTC(2027, 4, d)).getUTCDay();
+      if (w % 6) continue;
+      const p = dayPillar(2027, 5, d);
+      rows.push(row('5월 ' + d + '일 (' + WEEK[w] + ')', E.pillarName(p), CHUNG[p.branch] ? '제외: ' + CHUNG[p.branch] : '**가능**'));
+    }
+    return rows;
+  },
+  leap: () => {
+    const c = [];
+    for (let y = 2001; y <= 2050; y++) { const m = E.leapMonthOf(y); if (m) c.push([y + '년', '윤' + m + '월']); }
+    while (c.length % 3) c.push(['-', '-']);
+    const rows = [row('연도', '윤달', '연도', '윤달', '연도', '윤달')];
+    for (let i = 0; i < c.length; i += 3) rows.push(row(...c[i], ...c[i + 1], ...c[i + 2]));
+    return rows;
+  },
+  lunarbirthday: () => {
+    const rows = [row('연도', '음력 4월 21일의 양력 날짜')];
+    for (let y = 2026; y <= 2032; y++) { const x = E.lunarToSolar(y, 4, 21); rows.push(row(y + '년', x.month + '월 ' + x.day + '일')); }
+    return rows;
+  },
+});
+
 function markdown(text) {
   const out = [];
   const toc = [];
@@ -65,12 +147,14 @@ function load() {
     const raw = fs.readFileSync(path.join(SRC, f), 'utf8').replace(/\r/g, '');
     const cut = raw.indexOf('\n\n');
     const meta = Object.fromEntries(raw.slice(0, cut).split('\n').map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]));
-    return { slug: f.replace(/^\d+-|\.md$/g, ''), date: '2026-12-11', ...meta, ...markdown(raw.slice(cut)) };
+    return { slug: f.replace(/^\d+-|\.md$/g, ''), date: '2026-12-11', cat: '사주 기초', ...meta, ...markdown(raw.slice(cut)) };
   });
 }
 
 module.exports = function buildGuide(SITE_URL) {
   const posts = load();
+  const CATS = ['2027년 운세', '사주 기초', '사주 풀이', '생활 속 사주'];
+  for (const p of posts) if (!CATS.includes(p.cat)) throw new Error(`${p.slug}: 분류 ${p.cat} 이 없어요.`);
   const bySlug = new Map(posts.map((p) => [p.slug, p]));
   const korDate = (s) => { const [y, m, d] = s.split('-').map(Number); return `${y}년 ${m}월 ${d}일`; };
 
@@ -160,8 +244,8 @@ ${cards(related)}`,
     desc: '만세력 읽는 법, 일간, 오행, 십성, 용신, 대운, 궁합, 신살까지 사주 명리의 기초를 예시와 조견표로 설명하는 글 모음입니다.',
     url: `${SITE_URL}/guide/`, type: 'website',
     body: `<section class="guide-head"><h1>사주 공부</h1>
-<p class="lede">사주 풀이에 나오는 용어와 원리를 예시와 조견표로 설명합니다. 처음이라면 위에서부터 차례로 읽으시면 됩니다.</p></section>
-${cards(posts)}`,
+<p class="lede">사주 풀이에 나오는 용어와 원리를 예시와 조견표로 설명합니다. 처음이라면 '사주 기초'부터 차례로 읽으시면 됩니다.</p></section>
+${CATS.map((c) => `<h2 class="section-title">${c}</h2>\n${cards(posts.filter((p) => p.cat === c))}`).join('\n')}`,
   }), 'utf8');
 
   return posts;
