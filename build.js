@@ -15,6 +15,9 @@ global.window = {};
 require(path.join(ROOT, 'lotto-data.js'));
 const draws = window.LOTTO_DATA.draws;
 const latest = draws[draws.length - 1];
+// 검색엔진에는 최근 회차만 보여요 (옛 회차 페이지는 그대로 열리지만 검색에서는 빠져요)
+const INDEXED_ROUNDS = 10;
+const isIndexed = (round) => round > latest[0] - INDEXED_ROUNDS;
 
 /* ---------- 도우미 ---------- */
 const ymd = (s) => ({ y: s.slice(0, 4), m: Number(s.slice(4, 6)), d: Number(s.slice(6, 8)) });
@@ -68,13 +71,12 @@ function head({ title, description, url, base = '../', robots = '' }) {
 <meta property="og:url" content="${url}">
 <meta name="theme-color" content="#1C2142">${robots ? `\n<meta name="robots" content="${robots}">` : ''}
 ${FONTS}
-<link rel="stylesheet" href="${base}assets/round.css">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3987267142406158" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="${base}assets/round.css">${robots ? '' : '\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3987267142406158" crossorigin="anonymous"></script>'}
 </head>
 <body>
 <header class="top">
   <a class="home" href="${base}index.html"><span class="seal" aria-hidden="true">福</span>${SITE_NAME}</a>
-  <nav><a href="${base}index.html">사주 풀이</a><a href="${base}saju/today.html">오늘의 운세</a><a href="${base}lotto/index.html">로또 점지</a><a href="${base}round/index.html">회차별 당첨번호</a></nav>
+  <nav><a href="${base}index.html">사주 풀이</a><a href="${base}saju/today.html">오늘의 운세</a><a href="${base}guide/">사주 공부</a><a href="${base}lotto/index.html">로또 점지</a><a href="${base}round/index.html">회차별 당첨번호</a></nav>
 </header>`;
 }
 
@@ -125,6 +127,7 @@ function roundPage(d, cumulative) {
     title: `로또 ${round}회 당첨번호 (${korDate(date)}) | ${SITE_NAME}`,
     description: `로또 6/45 ${round}회(${korDate(date)} 추첨) 당첨번호는 ${n.join(', ')}, 보너스 번호는 ${bonus}이에요. ${firstText}`,
     url: `${SITE_URL}/round/${round}`,
+    robots: isIndexed(round) ? '' : 'noindex,follow',
   })}
 <main class="wrap">
   <h1>로또 ${round}회 당첨번호</h1>
@@ -342,6 +345,9 @@ if (CONTACT_EMAIL) {
   console.warn('CONTACT_EMAIL 이 비어 있어서 사이트 소개, 개인정보처리방침, 문의 페이지를 만들지 않았어요.');
 }
 
+// 사주 공부 글
+const guides = require('./build-guide.js')(SITE_URL);
+
 // 검색엔진용 사이트맵 (날짜는 최신 회차 기준이라 새 회차가 없으면 파일이 바뀌지 않아요)
 const lastmod = isoDate(latest[1]);
 const urls = [
@@ -349,9 +355,11 @@ const urls = [
   `  <url><loc>${SITE_URL}/lotto/</loc><lastmod>${lastmod}</lastmod></url>`,
   `  <url><loc>${SITE_URL}/saju/gunghap</loc></url>`,
   `  <url><loc>${SITE_URL}/saju/today</loc></url>`,
+  `  <url><loc>${SITE_URL}/guide/</loc></url>`,
+  ...guides.map((p) => `  <url><loc>${SITE_URL}/guide/${p.slug}</loc><lastmod>${p.updated || p.date}</lastmod></url>`),
   `  <url><loc>${SITE_URL}/round/</loc><lastmod>${lastmod}</lastmod></url>`,
   ...(CONTACT_EMAIL ? DOCS.map((doc) => `  <url><loc>${SITE_URL}/${doc.slug}</loc></url>`) : []),
-  ...draws.map((d) => `  <url><loc>${SITE_URL}/round/${d[0]}</loc><lastmod>${isoDate(d[0] === latest[0] ? d[1] : draws[d[0]][1])}</lastmod></url>`),
+  ...draws.filter((d) => isIndexed(d[0])).map((d) => `  <url><loc>${SITE_URL}/round/${d[0]}</loc><lastmod>${isoDate(d[0] === latest[0] ? d[1] : draws[d[0]][1])}</lastmod></url>`),
 ];
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`, 'utf8');
