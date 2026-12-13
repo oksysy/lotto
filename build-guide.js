@@ -115,6 +115,27 @@ Object.assign(AUTO, {
     for (let i = 0; i < c.length; i += 3) rows.push(row(...c[i], ...c[i + 1], ...c[i + 2]));
     return rows;
   },
+  twelvesinsal: () => {
+    const NAMES = ['겁살', '재살', '천살', '지살', '연살(도화)', '월살', '망신살', '장성살', '반안살', '역마살', '육해살', '화개살'];
+    const GROUPS = [[8, 0, 4], [5, 9, 1], [2, 6, 10], [11, 3, 7]];
+    const head = GROUPS.map((g) => g.map((b) => E.BRANCHES[b]).join('') + ' (' + g.map((b) => E.ANIMALS[b]).join(', ') + ')');
+    return [row('신살', ...head), ...NAMES.map((n, k) => row('**' + n + '**',
+      ...GROUPS.map((_, g) => E.BRANCHES[(((8 - 3 * g) - 3 + k) % 12 + 12) % 12])))];
+  },
+  zodiacmatch: () => {
+    const rows = [row('띠', '삼합', '육합', '충', '원진', '형')];
+    const name = (b) => E.ANIMALS[b] + '(' + E.BRANCHES[b] + ')';
+    for (let a = 0; a < 12; a++) {
+      const pick = (t) => {
+        const list = [];
+        for (let b = 0; b < 12; b++) if (b !== a && E.branchRelations(a, b).includes(t)) list.push(name(b));
+        if (t === '형' && E.branchRelations(a, a).includes('형')) list.push('같은 띠(자형)');
+        return list.join(', ') || '-';
+      };
+      rows.push(row('**' + E.ANIMALS[a] + '띠(' + E.BRANCHES[a] + ')**', pick('삼합'), pick('육합'), pick('충'), pick('원진'), pick('형')));
+    }
+    return rows;
+  },
   lunarbirthday: () => {
     const rows = [row('연도', '음력 4월 21일의 양력 날짜')];
     for (let y = 2026; y <= 2032; y++) { const x = E.lunarToSolar(y, 4, 21); rows.push(row(y + '년', x.month + '월 ' + x.day + '일')); }
@@ -241,7 +262,7 @@ ${cards(related)}`,
 
   fs.writeFileSync(path.join(OUT, 'index.html'), page({
     title: '사주 공부: 사주 명리 기초부터 풀이까지',
-    desc: '만세력 읽는 법, 일간, 오행, 십성, 용신, 대운, 궁합, 신살까지 사주 명리의 기초를 예시와 조견표로 설명하는 글 모음입니다.',
+    desc: '만세력 읽는 법, 일간, 오행, 십성, 격국, 용신, 대운, 60일주, 궁합, 신살, 2027년 삼재까지 사주 명리의 기초와 풀이를 예시와 조견표로 설명하는 글 60편입니다.',
     url: `${SITE_URL}/guide/`, type: 'website',
     body: `<section class="guide-head"><h1>사주 공부</h1>
 <p class="lede">사주 풀이에 나오는 용어와 원리를 예시와 조견표로 설명합니다. 처음이라면 '사주 기초'부터 차례로 읽으시면 됩니다.</p></section>
