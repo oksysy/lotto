@@ -360,9 +360,18 @@
 
     parts.push(el('div', { class: 'actions' },
       el('a', { class: 'btn', href: `${HOME}${toHash(v)}` }, '입력 정보 고치기'),
-      Object.assign(el('button', { class: 'btn', type: 'button' }, '이 결과 링크 복사'), { onclick: () => copyLink() })));
+      Object.assign(el('button', { class: 'btn', type: 'button' }, '결과 공유하기'), { onclick: () => shareLink() })));
 
     root.replaceChildren(...parts);
+  }
+
+  // 휴대폰에서는 카카오톡 등으로 바로 보내는 공유 창을 열고, 안 되면 링크를 복사해요.
+  async function shareLink() {
+    if (navigator.share) {
+      try { await navigator.share({ title: document.title, text: '복도령의 사주카페에서 본 결과예요. 한번 확인해 보세요!', url: location.href }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    copyLink();
   }
 
   async function copyLink() {
@@ -801,7 +810,7 @@
         el('li', {}, el('a', { href: `result.html${hashB}` }, el('b', {}, `${r.b}의 사주`), el('span', {}, '타고난 본성과 상세 풀이')))),
       el('div', { class: 'actions' },
         el('a', { class: 'btn', href: `gunghap.html${toHash(va, 'a')}` }, '다른 사람과 궁합 보기'),
-        Object.assign(el('button', { class: 'btn', type: 'button' }, '이 결과 링크 복사'), { onclick: () => copyLink() })),
+        Object.assign(el('button', { class: 'btn', type: 'button' }, '결과 공유하기'), { onclick: () => shareLink() })),
     ].filter(Boolean));
   }
 

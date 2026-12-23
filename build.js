@@ -1,6 +1,7 @@
-// 회차별 당첨번호 페이지 만들기
+// 사이트 만들기
 // 실행: node build.js
-// lotto-data.js 를 읽어서 round 폴더(회차별 페이지, 전체 목록)와 sitemap.xml, robots.txt 를 만들어요.
+// 사이트 소개, 개인정보처리방침, 문의 페이지와 사주 공부 글(guide), sitemap.xml, robots.txt 를 만들어요.
+// (회차별 당첨번호 페이지는 2026-12-23에 없앴어요. 옛 주소는 _redirects 가 /lotto/ 로 보내요.)
 
 const fs = require('fs');
 const path = require('path');
@@ -9,43 +10,14 @@ const path = require('path');
 const SITE_URL = 'https://bokdoryeong.com';
 
 const ROOT = __dirname;
-const OUT = path.join(ROOT, 'round');
 
 global.window = {};
 require(path.join(ROOT, 'lotto-data.js'));
 const draws = window.LOTTO_DATA.draws;
 const latest = draws[draws.length - 1];
-// 검색엔진에는 최근 회차만 보여요 (옛 회차 페이지는 그대로 열리지만 검색에서는 빠져요)
-const INDEXED_ROUNDS = 10;
-const isIndexed = (round) => round > latest[0] - INDEXED_ROUNDS;
 
 /* ---------- 도우미 ---------- */
-const ymd = (s) => ({ y: s.slice(0, 4), m: Number(s.slice(4, 6)), d: Number(s.slice(6, 8)) });
-const korDate = (s) => { const t = ymd(s); return `${t.y}년 ${t.m}월 ${t.d}일`; };
 const isoDate = (s) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
-const comma = (n) => n.toLocaleString('ko-KR');
-
-// 1759099758 -> "17억 5,910만 원"
-function korMoney(n) {
-  const eok = Math.floor(n / 1e8);
-  const man = Math.round((n % 1e8) / 1e4);
-  if (eok && man) return `${eok}억 ${comma(man)}만 원`;
-  if (eok) return `${eok}억 원`;
-  return `${comma(man)}만 원`;
-}
-
-const ball = (n) => `<span class="ball c${Math.ceil(n / 10)}"><span>${n}</span></span>`;
-const nums = (d) => d.slice(2, 8);
-const prize = (d, rank) => ({ count: d[7 + rank * 2], amount: d[8 + rank * 2] });
-
-const RANKS = [
-  [1, '6개 일치'],
-  [2, '5개 + 보너스 일치'],
-  [3, '5개 일치'],
-  [4, '4개 일치'],
-  [5, '3개 일치'],
-];
-
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">`;
@@ -55,8 +27,12 @@ const CONTACT_EMAIL = 'bokdoryeong@gmail.com';
 // 개인정보처리방침 시행일
 const PRIVACY_DATE = '2026년 12월 1일';
 
-// base: 이 페이지에서 사이트 맨 위 폴더까지의 경로 (회차별 페이지는 '../', 맨 위 폴더의 페이지는 '')
-function head({ title, description, url, base = '../', robots = '' }) {
+// 모든 페이지에 들어가는 안내 문구 (사주 페이지와 사주 공부 글의 맨 아래)
+const DISCLAIMER = '사이트의 사주 풀이는 명리학 이론을 바탕으로 운영자가 직접 쓴 주관적인 해석이에요. 재미와 참고로만 봐 주시고, 중요한 결정은 스스로 판단해 주세요.';
+const OG_IMAGE = `${SITE_URL}/assets/og.png`;
+
+// 사이트 소개, 개인정보처리방침, 문의 페이지의 틀 (사주 공부 글과 같은 모양)
+function head({ title, description, url }) {
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -66,198 +42,105 @@ function head({ title, description, url, base = '../', robots = '' }) {
 <meta name="description" content="${description}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="${SITE_NAME}">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${url}">
-<meta name="theme-color" content="#1C2142">${robots ? `\n<meta name="robots" content="${robots}">` : ''}
+<meta property="og:image" content="${OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1C2142">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 ${FONTS}
-<link rel="stylesheet" href="${base}assets/round.css">${robots ? '' : '\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3987267142406158" crossorigin="anonymous"></script>'}
+<link rel="stylesheet" href="/saju/saju.css">
+<link rel="stylesheet" href="/assets/guide.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3987267142406158" crossorigin="anonymous"></script>
 </head>
 <body>
-<header class="top">
-  <a class="home" href="${base}index.html"><span class="seal" aria-hidden="true">福</span>${SITE_NAME}</a>
-  <nav><a href="${base}index.html">사주 풀이</a><a href="${base}saju/today.html">오늘의 운세</a><a href="${base}guide/">사주 공부</a><a href="${base}lotto/index.html">로또 점지</a><a href="${base}round/index.html">회차별 당첨번호</a></nav>
+<header class="site-top">
+  <a class="brand" href="/"><span class="brand-seal" aria-hidden="true">福</span><span class="brand-name">${SITE_NAME}</span></a>
+  <nav class="site-nav" aria-label="메뉴">
+    <a href="/">사주 풀이</a>
+    <a href="/saju/gunghap">궁합</a>
+    <a href="/saju/today">오늘의 운세</a>
+    <a href="/guide/">사주 공부</a>
+    <a href="/lotto/">로또 점지</a>
+  </nav>
 </header>`;
 }
 
-function foot(base = '../') {
+function foot() {
   return `<footer>
   <nav class="foot-links" aria-label="사이트 정보">
-    <a href="${base}about.html">사이트 소개</a>
-    <a href="${base}privacy.html">개인정보처리방침</a>
-    <a href="${base}contact.html">문의</a>
+    <a href="/about">사이트 소개</a>
+    <a href="/privacy">개인정보처리방침</a>
+    <a href="/contact">문의</a>
   </nav>
-  <p>당첨번호와 당첨금 정보는 동행복권 발표 자료를 바탕으로 해요. 정확한 내용은 동행복권 공식 사이트에서 확인하세요.</p>
-  <p>로또는 만 19세 이상만 구매할 수 있어요.</p>
+  <p>${DISCLAIMER}</p>
 </footer>
 </body>
 </html>
 `;
 }
-const FOOT = foot('../');
-
-/* ---------- 회차별 페이지 ---------- */
-function roundPage(d, cumulative) {
-  const [round, date] = d;
-  const n = nums(d);
-  const bonus = d[8];
-  const first = prize(d, 1);
-  const firstText = first.count
-    ? `1등 당첨자는 ${first.count}명, 1인당 당첨금은 ${korMoney(first.amount)}이에요.`
-    : '1등 당첨자는 없었어요.';
-
-  const sum = n.reduce((a, b) => a + b, 0);
-  const odd = n.filter((x) => x % 2).length;
-  const low = n.filter((x) => x <= 22).length;
-  const pairs = [];
-  for (let i = 1; i < 6; i++) if (n[i] - n[i - 1] === 1) pairs.push(`${n[i - 1]}, ${n[i]}`);
-
-  const prev = round > 1 ? `<a href="${round - 1}.html">이전 회차 (${round - 1}회)</a>` : '<span></span>';
-  const next = round < latest[0] ? `<a href="${round + 1}.html">다음 회차 (${round + 1}회)</a>` : '<span></span>';
-
-  const rows = RANKS.map(([rank, rule]) => {
-    const p = prize(d, rank);
-    const amount = p.count
-      ? `${comma(p.amount)}원${rank <= 2 ? `<small>약 ${korMoney(p.amount)}</small>` : ''}`
-      : '당첨자 없음';
-    return `<tr><td>${rank}등<small>${rule}</small></td><td class="num">${comma(p.count)}명</td><td class="num">${amount}</td></tr>`;
-  }).join('\n          ');
-
-  return `${head({
-    title: `로또 ${round}회 당첨번호 (${korDate(date)}) | ${SITE_NAME}`,
-    description: `로또 6/45 ${round}회(${korDate(date)} 추첨) 당첨번호는 ${n.join(', ')}, 보너스 번호는 ${bonus}이에요. ${firstText}`,
-    url: `${SITE_URL}/round/${round}`,
-    robots: isIndexed(round) ? '' : 'noindex,follow',
-  })}
-<main class="wrap">
-  <h1>로또 ${round}회 당첨번호</h1>
-  <p class="date">${korDate(date)} 추첨</p>
-
-  <div class="result">
-    ${n.map(ball).join('\n    ')}
-    <span class="plus" aria-hidden="true">+</span>
-    <span class="bonus-wrap">${ball(bonus)}<small>보너스</small></span>
-  </div>
-  <p class="intro">${round}회 당첨번호는 ${n.join(', ')}이고 보너스 번호는 ${bonus}이에요. ${firstText}</p>
-
-  <h2>등수별 당첨금</h2>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>등수</th><th class="num">당첨자 수</th><th class="num">1인당 당첨금</th></tr></thead>
-      <tbody>
-          ${rows}
-      </tbody>
-    </table>
-  </div>
-
-  <h2>번호 분석</h2>
-  <dl class="facts">
-    <div><dt>번호 합계</dt><dd>${sum}</dd></div>
-    <div><dt>홀수 : 짝수</dt><dd>${odd} : ${6 - odd}</dd></div>
-    <div><dt>1~22 : 23~45</dt><dd>${low} : ${6 - low}</dd></div>
-    <div><dt>연속 번호</dt><dd>${pairs.length ? pairs.join(' / ') : '없음'}</dd></div>
-  </dl>
-
-  <h2>1회부터 ${round}회까지 나온 횟수</h2>
-  <ul class="counts">
-    ${n.map((x) => `<li>${ball(x)} ${cumulative[x]}회</li>`).join('\n    ')}
-  </ul>
-  <p class="note">보너스 번호는 빼고 셌어요. 과거에 많이 나온 번호라고 다음에 더 잘 나오는 건 아니에요.</p>
-
-  <a class="cta" href="../lotto/index.html">복도령에게 내 번호 점지받기</a>
-
-  <nav class="pager" aria-label="회차 이동">${prev}${next}</nav>
-</main>
-${FOOT}`;
-}
-
-/* ---------- 전체 목록 ---------- */
-function listPage() {
-  const byYear = new Map();
-  for (const d of [...draws].reverse()) {
-    const y = d[1].slice(0, 4);
-    if (!byYear.has(y)) byYear.set(y, []);
-    byYear.get(y).push(d);
-  }
-  const years = [...byYear.keys()];
-
-  const sections = years.map((y) => {
-    const rows = byYear.get(y).map((d) => {
-      const first = prize(d, 1);
-      return `<tr><td><a href="${d[0]}.html">${d[0]}회</a><small>${isoDate(d[1])}</small></td>` +
-        `<td><span class="list-balls">${nums(d).map(ball).join('')}<span class="plus" aria-hidden="true">+</span>${ball(d[8])}</span></td>` +
-        `<td class="num wide">${first.count ? korMoney(first.amount) : '당첨자 없음'}</td></tr>`;
-    }).join('\n');
-    return `<h2 id="y${y}">${y}년</h2>
-  <div class="table-wrap">
-    <table class="list">
-      <thead><tr><th>회차</th><th>당첨번호 + 보너스</th><th class="num wide">1등 1인당 당첨금</th></tr></thead>
-      <tbody>
-${rows}
-      </tbody>
-    </table>
-  </div>`;
-  }).join('\n\n  ');
-
-  return `${head({
-    title: `로또 회차별 당첨번호 전체 목록 (1~${latest[0]}회) | ${SITE_NAME}`,
-    description: `로또 6/45 1회부터 최신 ${latest[0]}회까지 모든 회차의 당첨번호, 보너스 번호, 1등 당첨금을 한눈에 볼 수 있어요.`,
-    url: `${SITE_URL}/round/`,
-  })}
-<main class="wrap">
-  <h1>회차별 당첨번호</h1>
-  <p class="intro">1회(2002년 12월 7일)부터 ${latest[0]}회(${korDate(latest[1])})까지 모든 회차의 당첨번호예요. 회차를 누르면 등수별 당첨금과 번호 분석을 볼 수 있어요.</p>
-  <nav class="years" aria-label="연도로 이동">
-    ${years.map((y) => `<a href="#y${y}">${y}</a>`).join('')}
-  </nav>
-
-  ${sections}
-</main>
-${FOOT}`;
-}
 
 /* ---------- 사이트 소개, 개인정보처리방침, 문의 ---------- */
 const mail = () => `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 
-function docPage({ slug, title, description, body }) {
-  return `${head({ title: `${title} | ${SITE_NAME}`, description, url: `${SITE_URL}/${slug}`, base: '' })}
-<main class="wrap doc">
+function docPage({ slug, title, description, body, ld }) {
+  return `${head({ title: `${title} | ${SITE_NAME}`, description, url: `${SITE_URL}/${slug}` })}${ld ? `\n<script type="application/ld+json">${JSON.stringify(ld)}</script>` : ''}
+<main class="wrap">
+<article class="card article">
   <h1>${title}</h1>
-${body}
+${body.replace(/class="intro"/g, 'class="tip"').replace(/class="note"/g, 'class="note end"')}
+</article>
 </main>
-${foot('')}`;
+${foot()}`;
 }
 
 const DOCS = [
   {
     slug: 'about',
     title: '사이트 소개',
-    description: `${SITE_NAME}는 복도령이 풀어 주는 무료 사주팔자 풀이와 로또 번호 점지, 당첨번호 통계를 제공하는 사이트예요.`,
+    description: `${SITE_NAME}는 사주와 관상을 좋아해 오래 공부해 온 운영자가, 누구나 재미로 쉽게 사주를 알아볼 수 있도록 만든 무료 사주 풀이 사이트예요.`,
+    ld: {
+      '@context': 'https://schema.org', '@type': 'AboutPage', url: `${SITE_URL}/about`, inLanguage: 'ko',
+      mainEntity: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL, email: CONTACT_EMAIL, logo: `${SITE_URL}/assets/favicon.svg` },
+    },
     body: `
-  <p class="intro">${SITE_NAME}는 조선의 젊은 선비 복도령이 사주팔자를 풀어 주고, 산통을 흔들어 로또 번호를 점지해 주는 사이트예요. 1회부터 최신 회차까지의 로또 당첨번호와 통계도 함께 볼 수 있어요.</p>
+  <p class="intro">${SITE_NAME}는 사주팔자 풀이와 궁합, 오늘의 운세를 무료로 볼 수 있는 사주 사이트예요. 사주 명리의 원리를 차근차근 설명하는 사주 공부 글도 함께 쓰고 있어요.</p>
+
+  <h2>운영자 이야기</h2>
+  <p>안녕하세요, ${SITE_NAME}를 만든 운영자예요. 저는 오래전부터 사주와 관상을 좋아해서 틈틈이 책을 찾아 읽으며 공부해 왔어요. 처음에는 제 사주가 궁금해서 시작했는데, 공부할수록 사람의 타고난 성향과 삶의 흐름을 여덟 글자로 읽어 내는 옛사람들의 생각이 무척 흥미로웠어요.</p>
+  <p>그런데 주변 사람들에게 사주 이야기를 하면 "보고 싶은데 어디서 봐야 할지 모르겠다", "용어가 너무 어렵다"는 말을 자주 들었어요. 그래서 누구나 생년월일만 넣으면 재미로 쉽게 사주를 알아볼 수 있도록, 만세력 계산부터 풀이 문장까지 직접 만들어 이 사이트로 공유하게 되었어요.</p>
+  <p>사이트의 안내자인 <strong>복도령</strong>은 조선의 젊은 선비를 떠올리며 만든 캐릭터예요. 어려운 사주 이야기를 친근한 말투로 풀어 드리는 역할을 맡고 있어요.</p>
+
+  <h2>풀이는 이렇게 읽어 주세요</h2>
+  <p>사주 명리는 과학적으로 검증된 이론이 아니고, 같은 사주도 학파와 풀이하는 사람에 따라 해석이 달라요. 이 사이트의 풀이 문장은 자평명리의 이론(일간론, 십성론, 강약론, 조후론)을 바탕으로 <strong>운영자가 직접 쓴 주관적인 해석</strong>이에요.</p>
+  <ul>
+    <li>풀이는 재미와 참고를 위한 것이며, 미래를 예언하거나 보장하지 않아요.</li>
+    <li>건강, 돈, 진로, 결혼 같은 중요한 결정은 풀이에 기대지 말고 스스로 판단하시고, 필요하면 해당 분야의 전문가와 상담해 주세요.</li>
+    <li>좋지 않은 풀이가 나와도 너무 마음에 담아 두지 마세요. 사주는 나를 돌아보는 하나의 거울일 뿐이에요.</li>
+  </ul>
 
   <h2>제공하는 것</h2>
   <ul>
-    <li><strong>사주 풀이</strong>: 생년월일과 태어난 시간으로 사주팔자를 뽑고, 성격, 재물운, 직업, 연애, 건강, 올해 운세, 대운을 풀어 드려요.</li>
-    <li><strong>궁합</strong>: 두 사람의 사주로 마음, 생활, 띠, 오행 궁합을 점수와 함께 풀어 드려요.</li>
-    <li><strong>오늘의 운세</strong>: 그날의 일진과 내 사주로 총운, 재물, 연애, 일, 건강을 별점으로 알려 드려요.</li>
-    <li><strong>로또 번호 점지</strong>: 1부터 45까지 숫자 중 6개를 무작위로 뽑아 드려요. 한 번에 5게임을 받을 수도 있어요.</li>
-    <li><strong>번호별 당첨 통계</strong>: 각 번호가 지금까지 당첨번호로 몇 번 나왔는지 기간별로 볼 수 있어요.</li>
-    <li><strong>회차별 당첨번호</strong>: 모든 회차의 당첨번호, 등수별 당첨금, 번호 분석을 볼 수 있어요.</li>
+    <li><strong><a href="/">사주 풀이</a></strong>: 생년월일과 태어난 시간으로 사주팔자 여덟 글자를 뽑고, 성격, 재물운, 직업, 연애, 건강, 올해 운세, 대운을 풀어 드려요.</li>
+    <li><strong><a href="/saju/gunghap">궁합</a></strong>: 두 사람의 일간, 일지, 띠, 오행을 비교해 마음과 생활의 궁합을 점수와 함께 풀어 드려요.</li>
+    <li><strong><a href="/saju/today">오늘의 운세</a></strong>: 그날의 일진과 내 사주로 총운, 재물, 연애, 일, 건강을 별점으로 알려 드려요.</li>
+    <li><strong><a href="/guide/">사주 공부</a></strong>: 만세력 읽는 법, 오행, 십성, 용신, 대운부터 2027년 운세와 생활 속 날짜 정보까지 예시와 조견표로 설명해요.</li>
+    <li><strong><a href="/lotto/">로또 점지</a></strong>: 복도령이 산통을 흔들어 행운의 번호 6개를 재미로 뽑아 드려요.</li>
   </ul>
 
-  <h2>번호는 어떻게 뽑나요</h2>
-  <p>번호는 브라우저에 들어 있는 암호용 난수 생성기로 뽑아요. 특정 번호가 더 잘 나오도록 조작하지 않으며, 매번 모든 번호가 뽑힐 확률은 같아요. 복도령의 연출은 재미를 위한 것이고, 당첨을 보장하거나 확률을 높여 주지 않아요.</p>
-
   <h2>사주는 어떻게 계산하나요</h2>
-  <p>1900년부터 2100년까지의 24절기 시각을 분 단위로 계산해 해와 달의 기둥을 정하고, 태어난 곳의 경도와 과거 서머타임, 표준시 변경을 반영해 시간을 보정해요. 풀이는 자평명리의 일간론, 십성론, 강약론, 조후론을 바탕으로 직접 쓴 해석이며, 재미와 참고를 위한 것이에요. 입력한 생년월일은 서버로 보내지 않고 이용자의 브라우저 안에서만 계산해요.</p>
+  <p>1900년부터 2100년까지의 24절기 시각을 분 단위로 계산해 해와 달의 기둥을 정하고, 태어난 곳의 경도와 과거 서머타임, 표준시 변경을 반영해 시간을 보정해요. 음력과 윤달 생일도 양력으로 바꾸어 계산해요. 계산 방법은 <a href="/guide/manseryeok">만세력마다 사주가 다른 이유</a>에서 자세히 설명했어요.</p>
+  <p>입력한 생년월일은 서버로 보내지 않고 이용자의 브라우저 안에서만 계산해요. 그래서 운영자도 누가 어떤 생일을 입력했는지 알 수 없어요.</p>
 
-  <h2>당첨번호 정보의 출처</h2>
-  <p>당첨번호와 당첨금 정보는 동행복권이 발표한 자료를 바탕으로 해요. 매주 토요일 추첨이 끝나면 자동으로 새 회차가 더해져요. 드물게 반영이 늦거나 오류가 있을 수 있으니, 정확한 내용은 동행복권 공식 사이트에서 확인해 주세요.</p>
+  <h2>로또 점지에 대해</h2>
+  <p>로또 번호는 브라우저에 들어 있는 암호용 난수 생성기로 뽑아요. 복도령의 연출은 재미를 위한 것이고, 당첨을 보장하거나 확률을 높여 주지 않아요. 로또는 만 19세 이상만 구매할 수 있으며, 무리한 구매는 삼가 주세요.</p>
 
-  <h2>운영자</h2>
-  <p>${SITE_NAME}는 개인이 운영해요. 오류 제보나 문의는 ${mail()}로 보내 주세요.</p>
-  <p class="note">로또는 만 19세 이상만 구매할 수 있어요. 무리한 구매는 삼가 주세요.</p>`,
+  <h2>연락처</h2>
+  <p>${SITE_NAME}는 개인이 운영해요. 풀이나 글의 오류, 기능 제안, 제휴 문의는 ${mail()}로 보내 주세요.</p>`,
   },
   {
     slug: 'privacy',
@@ -311,7 +194,7 @@ const DOCS = [
   {
     slug: 'contact',
     title: '문의',
-    description: `${SITE_NAME}에 오류 제보, 데이터 정정, 제휴 문의를 보내는 방법이에요.`,
+    description: `${SITE_NAME}에 사주 풀이와 글의 오류 제보, 기능 제안, 제휴 문의를 보내는 방법이에요.`,
     body: `
   <p class="intro">사이트를 이용하다 궁금한 점이나 불편한 점이 있으면 이메일로 알려 주세요.</p>
 
@@ -320,25 +203,17 @@ const DOCS = [
 
   <h2>이런 내용을 보내 주세요</h2>
   <ul>
-    <li>당첨번호나 당첨금 정보가 틀렸을 때 (회차를 함께 적어 주세요)</li>
+    <li>사주 계산이 다른 만세력과 다를 때 (생년월일시, 태어난 곳, 양력과 음력 여부를 함께 적어 주세요)</li>
+    <li>사주 공부 글에서 틀린 내용이나 오타를 발견했을 때 (글 제목을 함께 적어 주세요)</li>
     <li>화면이 깨지거나 기능이 동작하지 않을 때 (사용하는 기기와 브라우저를 함께 적어 주세요)</li>
+    <li>있었으면 하는 기능이나 글 주제</li>
     <li>제휴나 광고 관련 문의</li>
   </ul>
-  <p>보내 주신 메일은 확인하는 대로 답장드려요.</p>`,
+  <p>보내 주신 메일은 확인하는 대로 답장드려요. 개인 사주에 대한 유료 상담이나 개별 풀이는 하지 않아요.</p>`,
   },
 ];
 
 /* ---------- 만들기 ---------- */
-fs.rmSync(OUT, { recursive: true, force: true });
-fs.mkdirSync(OUT, { recursive: true });
-
-const cumulative = Array(46).fill(0);
-for (const d of draws) {
-  for (const x of nums(d)) cumulative[x]++;
-  fs.writeFileSync(path.join(OUT, `${d[0]}.html`), roundPage(d, cumulative), 'utf8');
-}
-fs.writeFileSync(path.join(OUT, 'index.html'), listPage(), 'utf8');
-
 if (CONTACT_EMAIL) {
   for (const doc of DOCS) fs.writeFileSync(path.join(ROOT, `${doc.slug}.html`), docPage(doc), 'utf8');
 } else {
@@ -357,12 +232,10 @@ const urls = [
   `  <url><loc>${SITE_URL}/saju/today</loc></url>`,
   `  <url><loc>${SITE_URL}/guide/</loc></url>`,
   ...guides.map((p) => `  <url><loc>${SITE_URL}/guide/${p.slug}</loc><lastmod>${p.updated || p.date}</lastmod></url>`),
-  `  <url><loc>${SITE_URL}/round/</loc><lastmod>${lastmod}</lastmod></url>`,
   ...(CONTACT_EMAIL ? DOCS.map((doc) => `  <url><loc>${SITE_URL}/${doc.slug}</loc></url>`) : []),
-  ...draws.filter((d) => isIndexed(d[0])).map((d) => `  <url><loc>${SITE_URL}/round/${d[0]}</loc><lastmod>${isoDate(d[0] === latest[0] ? d[1] : draws[d[0]][1])}</lastmod></url>`),
 ];
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`, 'utf8');
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`, 'utf8');
 
-console.log(`회차별 페이지 ${draws.length}개와 전체 목록, sitemap.xml, robots.txt 를 만들었어요.`);
+console.log(`사이트 소개 페이지, 사주 공부 글 ${guides.length}편, sitemap.xml, robots.txt 를 만들었어요.`);

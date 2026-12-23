@@ -295,6 +295,12 @@ module.exports = function buildGuide(SITE_URL) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
+<meta property="og:site_name" content="복도령의 사주카페">
+<meta property="og:image" content="${SITE_URL}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#1C2142">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -323,7 +329,7 @@ ${body}
     <a href="/privacy">개인정보처리방침</a>
     <a href="/contact">문의</a>
   </nav>
-  <p>사주풀이는 재미와 참고를 위한 것이며, 미래를 보장하지 않아요.</p>
+  <p>사이트의 사주 풀이는 명리학 이론을 바탕으로 운영자가 직접 쓴 주관적인 해석이에요. 재미와 참고로만 봐 주시고, 중요한 결정은 스스로 판단해 주세요.</p>
 </footer>
 </body>
 </html>
@@ -366,7 +372,7 @@ ${cards(related)}`,
 
   fs.writeFileSync(path.join(OUT, 'index.html'), page({
     title: '사주 공부: 사주 명리 기초부터 풀이까지',
-    desc: '만세력 읽는 법, 일간, 오행, 십성, 격국, 용신, 대운, 60일주, 궁합, 신살, 2027년 삼재까지 사주 명리의 기초와 풀이를 예시와 조견표로 설명하는 글 60편입니다.',
+    desc: `만세력 읽는 법, 일간, 오행, 십성, 격국, 용신, 대운, 60일주, 궁합, 신살, 2027년 삼재와 생활 속 날짜 정보까지 사주 명리의 기초와 풀이를 예시와 조견표로 설명하는 글 ${posts.length}편입니다.`,
     url: `${SITE_URL}/guide/`, type: 'website',
     body: `<section class="guide-head"><h1>사주 공부</h1>
 <p class="lede">사주 풀이에 나오는 용어와 원리를 예시와 조견표로 설명합니다. 처음이라면 '사주 기초'부터 차례로 읽으시면 됩니다.</p></section>

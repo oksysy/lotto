@@ -240,6 +240,9 @@ details.advanced .field { margin-top: 12px; }
 .learn dl { display: grid; gap: 10px; margin: 0; }
 .learn dt { font-weight: 600; }
 .learn dd { margin: 0; color: var(--ink); }
+.faq h3 { margin: 18px 0 4px; font-size: 1.0625rem; }
+.faq p { margin: 0 0 6px; }
+.disclaimer { margin: 18px 0 0; padding: 12px 14px; border-radius: 8px; background: rgba(255,255,255,.06); color: var(--on-night-muted); font-size: .875rem; line-height: 1.6; }
 
 footer { padding: 8px 20px 32px; text-align: center; font-size: .875rem; color: var(--on-night-muted); }
 footer p { margin: 4px auto; max-width: 38em; }
