@@ -143,6 +143,110 @@ Object.assign(AUTO, {
   },
 });
 
+// 2027년 공휴일, 음력 변환표, 세시풍속 (2026-12-23 추가)
+const DAY = 86400000;
+const ymd = (t) => { const d = new Date(t); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: d.getUTCDay() }; };
+const utc = (y, m, d) => Date.UTC(y, m - 1, d);
+const fromLunar = (y, m, d) => { const s = E.lunarToSolar(y, m, d); return utc(s.year || y, s.month, s.day); };
+const md = (t, bold) => { const x = ymd(t); const s = x.m + '월 ' + x.d + '일(' + WEEK[x.w] + ')'; return bold && x.w % 6 === 0 ? '**' + s + '**' : s; };
+
+// 공휴일에 관한 법률 기준. 노동절과 제헌절은 2027년부터 공휴일
+function holidays2027() {
+  const list = [];
+  const add = (t, name, sub) => list.push({ t, name, sub });
+  add(utc(2027, 1, 1), '신정', '');
+  const seol = fromLunar(2027, 1, 1);
+  [-1, 0, 1].forEach((k, i) => add(seol + k * DAY, ['설날 연휴', '설날', '설날 연휴'][i], 'lunar'));
+  add(utc(2027, 3, 1), '삼일절', 'wk');
+  add(utc(2027, 5, 1), '노동절', 'wk');
+  add(utc(2027, 5, 5), '어린이날', 'wk');
+  add(fromLunar(2027, 4, 8), '부처님오신날', 'wk');
+  add(utc(2027, 6, 6), '현충일', '');
+  add(utc(2027, 7, 17), '제헌절', 'wk');
+  add(utc(2027, 8, 15), '광복절', 'wk');
+  const chu = fromLunar(2027, 8, 15);
+  [-1, 0, 1].forEach((k, i) => add(chu + k * DAY, ['추석 연휴', '추석', '추석 연휴'][i], 'lunar'));
+  add(utc(2027, 10, 3), '개천절', 'wk');
+  add(utc(2027, 10, 9), '한글날', 'wk');
+  add(utc(2027, 12, 25), '성탄절', 'wk');
+  const taken = new Set(list.map((h) => h.t));
+  const next = (t) => { do t += DAY; while (taken.has(t) || ymd(t).w % 6 === 0); taken.add(t); return t; };
+  const subs = [];
+  for (const h of list) {
+    const w = ymd(h.t).w;
+    if (h.sub === 'wk' && w % 6 === 0) subs.push({ t: next(h.t), name: '대체공휴일 (' + h.name + ')' });
+  }
+  for (const [start, name] of [[seol - DAY, '설날'], [chu - DAY, '추석']]) {
+    const days = [0, 1, 2].map((k) => start + k * DAY);
+    const overlap = days.filter((t) => ymd(t).w === 0 || list.filter((h) => h.t === t).length > 1).length;
+    let t = start + 2 * DAY;
+    for (let i = 0; i < overlap; i++) { t = next(t); subs.push({ t, name: '대체공휴일 (' + name + ')' }); }
+  }
+  return [...list.map(({ t, name }) => ({ t, name })), ...subs].sort((a, b) => a.t - b.t);
+}
+
+Object.assign(AUTO, {
+  holidays2027: () => [row('날짜', '공휴일', '쉬는 날'), ...holidays2027().map((h) => {
+    const w = ymd(h.t).w;
+    return row(md(h.t), h.name.startsWith('대체') ? '**' + h.name + '**' : h.name, w % 6 ? '평일 휴무' : (w ? '토요일과 겹침' : '일요일과 겹침'));
+  })],
+  holidaycount2027: () => {
+    const hs = new Set(holidays2027().map((h) => h.t));
+    const rows = [row('월', '공휴일(평일)', '주말', '쉬는 날 합계', '일하는 날')];
+    let A = 0, B = 0;
+    for (let m = 1; m <= 12; m++) {
+      let a = 0, b = 0, n = new Date(Date.UTC(2027, m, 0)).getUTCDate();
+      for (let d = 1; d <= n; d++) { const t = utc(2027, m, d); if (ymd(t).w % 6 === 0) b++; else if (hs.has(t)) a++; }
+      A += a; B += b;
+      rows.push(row(m + '월', a + '일', b + '일', a + b + '일', n - a - b + '일'));
+    }
+    rows.push(row('**합계**', '**' + A + '일**', '**' + B + '일**', '**' + (A + B) + '일**', '**' + (365 - A - B) + '일**'));
+    return rows;
+  },
+  lunar2027: () => {
+    const rows = [row('음력', ...Array.from({ length: 12 }, (_, i) => (i + 1) + '월'))];
+    for (let d = 1; d <= 30; d++) {
+      rows.push(row('**' + d + '일**', ...Array.from({ length: 12 }, (_, i) => {
+        const t = fromLunar(2027, i + 1, 1) + (d - 1) * DAY;
+        if (d === 30 && E.solarToLunar(ymd(t).y, ymd(t).m, ymd(t).d).day !== 30) return '-';
+        const x = ymd(t); return (x.y !== 2027 ? '(' + x.y + ') ' : '') + x.m + '.' + x.d;
+      })));
+    }
+    return rows;
+  },
+  lunarfirst2027: () => [row('음력 달', '음력 1일 (양력)', '마지막 날', '날수'), ...Array.from({ length: 12 }, (_, i) => {
+    const a = fromLunar(2027, i + 1, 1);
+    const b = i < 11 ? fromLunar(2027, i + 2, 1) : fromLunar(2028, 1, 1);
+    const len = Math.round((b - a) / DAY);
+    return row((i + 1) + '월', md(a), md(b - DAY), len === 30 ? '30일 (큰달)' : '29일 (작은달)');
+  })],
+  customs2027: () => {
+    const term = (lon, y) => { const k = kst(E.termInYear(lon, y)); return utc(k.getUTCFullYear(), k.getUTCMonth() + 1, k.getUTCDate()); };
+    const stemOf = (t) => { const x = ymd(t); return dayPillar(x.y, x.m, x.d).stem; };
+    const gyeong = (from, nth) => { let t = from, c = 0; for (;;) { if (stemOf(t) === 6 && ++c === nth) return t; t += DAY; } };
+    const haji = term(90, 2027), ipchu = term(135, 2027);
+    const items = [
+      ['설날', '음력 1월 1일', fromLunar(2027, 1, 1), '떡국'],
+      ['정월대보름', '음력 1월 15일', fromLunar(2027, 1, 15), '오곡밥, 묵은 나물, 부럼, 귀밝이술'],
+      ['한식', '동지에서 105일째', term(270, 2026) + 105 * DAY, '찬 음식, 쑥떡'],
+      ['삼짇날', '음력 3월 3일', fromLunar(2027, 3, 3), '진달래 화전'],
+      ['단오', '음력 5월 5일', fromLunar(2027, 5, 5), '수리취떡, 앵두화채'],
+      ['초복', '하지 뒤 셋째 경일', gyeong(haji, 3), '삼계탕'],
+      ['중복', '하지 뒤 넷째 경일', gyeong(haji, 4), '삼계탕, 민어'],
+      ['칠석', '음력 7월 7일', fromLunar(2027, 7, 7), '밀전병, 햇과일'],
+      ['말복', '입추 뒤 첫 경일', gyeong(ipchu, 1), '팥죽, 수박'],
+      ['백중', '음력 7월 15일', fromLunar(2027, 7, 15), '햇과일, 밀개떡'],
+      ['추석', '음력 8월 15일', fromLunar(2027, 8, 15), '송편, 토란국'],
+      ['중양절', '음력 9월 9일', fromLunar(2027, 9, 9), '국화전, 국화주'],
+      ['동지', '24절기', term(270, 2027), '팥죽'],
+      ['섣달그믐', '음력 12월 마지막 날', fromLunar(2028, 1, 1) - DAY, '비빔밥(골동반), 수세'],
+    ];
+    return [row('날', '정하는 기준', '2027년 날짜', '먹는 음식'), ...items.map(([n, rule, t, food]) => {
+      const x = ymd(t); return row('**' + n + '**', rule, (x.y !== 2027 ? x.y + '년 ' : '') + md(t), food);
+    })];
+  },
+});
+
 function markdown(text) {
   const out = [];
   const toc = [];
