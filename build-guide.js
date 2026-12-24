@@ -150,7 +150,7 @@ const utc = (y, m, d) => Date.UTC(y, m - 1, d);
 const fromLunar = (y, m, d) => { const s = E.lunarToSolar(y, m, d); return utc(s.year || y, s.month, s.day); };
 const md = (t, bold) => { const x = ymd(t); const s = x.m + '월 ' + x.d + '일(' + WEEK[x.w] + ')'; return bold && x.w % 6 === 0 ? '**' + s + '**' : s; };
 
-// 공휴일에 관한 법률 기준. 노동절과 제헌절은 2027년부터 공휴일
+// 공휴일에 관한 법률 기준. 노동절과 제헌절은 2026년부터 공휴일
 function holidays2027() {
   const list = [];
   const add = (t, name, sub) => list.push({ t, name, sub });
