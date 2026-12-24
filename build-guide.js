@@ -247,6 +247,49 @@ Object.assign(AUTO, {
   },
 });
 
+// 2027년 나이표, 49재 날짜표 (2026-12-24 추가)
+const ages2027 = (from, to) => () => {
+  const rows = [row('출생 연도', '간지와 띠', '만 나이 (생일 전)', '만 나이 (생일 후)', '세는나이')];
+  for (let y = from; y >= to; y--) {
+    const g = E.ganzhi((y - 4) % 60);
+    const a = 2027 - y;
+    rows.push(row('**' + y + '년생**', E.pillarName(g) + ' (' + E.ANIMALS[g.branch] + '띠)', a ? a - 1 + '세' : '-', a + '세', a + 1 + '세'));
+  }
+  return rows;
+};
+Object.assign(AUTO, {
+  age2027a: ages2027(2027, 2000),
+  age2027b: ages2027(1999, 1965),
+  age2027c: ages2027(1964, 1928),
+  jae49: () => {
+    const months = [[2026, 11], [2026, 12], ...Array.from({ length: 12 }, (_, i) => [2027, i + 1])];
+    const rows = [row('돌아가신 날', ...months.map(([y, m]) => (y === 2026 ? '26년 ' : '27년 ') + m + '월'))];
+    for (let d = 1; d <= 31; d++) {
+      rows.push(row('**' + d + '일**', ...months.map(([y, m]) => {
+        const t = utc(y, m, d);
+        if (ymd(t).m !== m) return '-';
+        const x = ymd(t + 48 * DAY);
+        return x.m + '.' + x.d;
+      })));
+    }
+    return rows;
+  },
+  jaeexample: () => {
+    const t = utc(2027, 3, 3);
+    const l = E.solarToLunar(2027, 3, 3);
+    const NTH = ['초재', '2재', '3재', '4재', '5재', '6재', '49재 (7재)'];
+    const next = fromLunar(2028, l.month, l.day);
+    return [row('의례', '날짜', '세는 법'),
+      row('돌아가신 날', '2027년 ' + md(t), '음력 ' + l.month + '월 ' + l.day + '일'),
+      row('발인 (삼일장)', md(t + 2 * DAY), '3일째'),
+      row('**삼우제**', md(t + 4 * DAY), '발인일부터 3일째'),
+      ...NTH.map((n, i) => row(i === 6 ? '**' + n + '**' : n, md(t + (7 * i + 6) * DAY), 7 * (i + 1) + '일째')),
+      row('**100일 탈상**', md(t + 99 * DAY), '100일째'),
+      row('**첫 기일 (양력)**', '2028년 ' + md(utc(2028, 3, 3)), '다음 해 양력 3월 3일'),
+      row('**첫 기일 (음력)**', '2028년 ' + md(next), '다음 해 음력 ' + l.month + '월 ' + l.day + '일')];
+  },
+});
+
 function markdown(text) {
   const out = [];
   const toc = [];
