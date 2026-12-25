@@ -290,6 +290,79 @@ Object.assign(AUTO, {
   },
 });
 
+// 일출·일몰 시각, 백일 날짜표 (2026-12-25 추가)
+// 해의 윗부분이 해발 0m 지평선에 닿는 때(고도 -50분)를 구해요. 반환값은 0시부터 지난 분(한국 시각)
+const RAD = Math.PI / 180;
+function sunTime(t, lat, lng, rise, alt = -50 / 60) {
+  const jd0 = t / DAY + 2440587.5 - 9 / 24; // 한국 시각 0시
+  let min = rise ? 450 : 1080;
+  for (let i = 0; i < 6; i++) {
+    const jd = jd0 + min / 1440;
+    const lon = E.sunLongitude(jd + 70 / 86400) * RAD;
+    const eps = 23.436 * RAD;
+    const dec = Math.asin(Math.sin(eps) * Math.sin(lon));
+    const ra = Math.atan2(Math.cos(eps) * Math.sin(lon), Math.cos(lon)) / RAD;
+    const gmst = 280.46061837 + 360.98564736629 * (jd - 2451545);
+    const ha = (((gmst + lng - ra) % 360) + 540) % 360 - 180;
+    const h0 = Math.acos((Math.sin(alt * RAD) - Math.sin(lat * RAD) * Math.sin(dec)) / (Math.cos(lat * RAD) * Math.cos(dec))) / RAD;
+    min += ((rise ? -h0 : h0) - ha) / 360.98564736629 * 1440;
+  }
+  return min;
+}
+const hhmm = (min) => { const r = Math.round(min); return Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0'); };
+const span = (min) => { const r = Math.round(min); return Math.floor(r / 60) + '시간 ' + (r % 60) + '분'; };
+const CITY = {
+  서울: [37.5665, 126.978], 인천: [37.4563, 126.7052], 수원: [37.2636, 127.0286], 춘천: [37.8813, 127.73], 강릉: [37.7519, 128.8761],
+  청주: [36.6424, 127.489], 대전: [36.3504, 127.3845], 전주: [35.8242, 127.148], 광주: [35.1595, 126.8526], 목포: [34.8118, 126.3922],
+  여수: [34.7604, 127.6622], 대구: [35.8714, 128.6014], 포항: [36.019, 129.3435], 울산: [35.5384, 129.3114], 부산: [35.1796, 129.0756], 제주: [33.4996, 126.5312],
+};
+const SPOT = [
+  ['독도', '경북 울릉', 37.2411, 131.8653], ['간절곶', '울산 울주', 35.3591, 129.3605], ['호미곶', '경북 포항', 36.0766, 129.5668],
+  ['해운대', '부산', 35.1587, 129.1604], ['성산일출봉', '제주 서귀포', 33.4581, 126.9425], ['향일암', '전남 여수', 34.5931, 127.804],
+  ['정동진', '강원 강릉', 37.6911, 129.0345], ['경포해변', '강원 강릉', 37.8055, 128.9078], ['낙산사', '강원 양양', 38.1247, 128.6281],
+  ['왜목마을', '충남 당진', 37.0472, 126.5264],
+];
+const NEWYEAR = utc(2027, 1, 1);
+const babyMonths = [[2026, 9], [2026, 10], [2026, 11], [2026, 12], ...Array.from({ length: 12 }, (_, i) => [2027, i + 1])];
+Object.assign(AUTO, {
+  sunspots2027: () => [row('장소', '지역', '1월 1일 일출'), ...SPOT.map(([n, r, a, b]) => [n, r, sunTime(NEWYEAR, a, b, true)])
+    .sort((x, y) => x[2] - y[2]).map(([n, r, m]) => row('**' + n + '**', r, hhmm(m)))],
+  sunset2026: () => [row('장소', '지역', '12월 31일 일몰'), ...[
+    ['가거도', '전남 신안', 34.07, 125.12], ['세방낙조 전망대', '전남 진도', 34.42, 126.07], ['채석강', '전북 부안', 35.625, 126.467],
+    ['꽃지해변', '충남 태안', 36.5, 126.335], ['정서진', '인천 서구', 37.555, 126.6],
+  ].map(([n, r, a, b]) => row('**' + n + '**', r, hhmm(sunTime(NEWYEAR - DAY, a, b, false))))],
+  suncities2027: () => [row('도시', '밝아지는 때', '일출', '일몰', '낮의 길이'), ...Object.entries(CITY).map(([n, [a, b]]) => {
+    const r = sunTime(NEWYEAR, a, b, true), s = sunTime(NEWYEAR, a, b, false);
+    return row('**' + n + '**', hhmm(sunTime(NEWYEAR, a, b, true, -6)), '**' + hhmm(r) + '**', hhmm(s), span(s - r));
+  })],
+  sunmonths2027: () => {
+    const names = ['서울', '부산', '강릉', '제주'];
+    const rows = [row('날짜', ...names)];
+    for (let m = 1; m <= 12; m++) for (const d of [1, 15]) {
+      rows.push(row(m + '월 ' + d + '일', ...names.map((n) => [true, false].map((r) => hhmm(sunTime(utc(2027, m, d), ...CITY[n], r))).join(' / '))));
+    }
+    return rows;
+  },
+  baby100: () => {
+    const rows = [row('태어난 날', ...babyMonths.map(([y, m]) => (y === 2026 ? '26년 ' : '27년 ') + m + '월'))];
+    for (let d = 1; d <= 31; d++) {
+      rows.push(row('**' + d + '일**', ...babyMonths.map(([y, m]) => {
+        const t = utc(y, m, d);
+        if (ymd(t).m !== m) return '-';
+        const x = ymd(t + 99 * DAY);
+        return x.m + '.' + x.d;
+      })));
+    }
+    return rows;
+  },
+  babyexample: () => {
+    const t = NEWYEAR;
+    return [row('기념일', '날짜', '세는 법'), row('태어난 날', '2027년 ' + md(t), '1일째'),
+      ...[['삼칠일', 21], ['오십일', 50], ['**백일**', 100], ['이백일', 200], ['삼백일', 300]].map(([n, k]) => row(n, '2027년 ' + md(t + (k - 1) * DAY), '태어난 날 + ' + (k - 1) + '일')),
+      row('**첫돌**', '2028년 ' + md(utc(2028, 1, 1)), '다음 해 같은 날짜')];
+  },
+});
+
 function markdown(text) {
   const out = [];
   const toc = [];
