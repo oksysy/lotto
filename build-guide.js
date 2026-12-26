@@ -363,6 +363,56 @@ Object.assign(AUTO, {
   },
 });
 
+// 2027년 결혼 길일표, 무춘년·쌍춘년 표 (2026-12-26 추가)
+// 황도일: 절기 월지마다 청룡이 시작하는 일지가 정해져 있고, 거기서부터 열두 신이 차례로 돌아요.
+const HWANGDO = { 0: '청룡', 1: '명당', 4: '금궤', 5: '천덕', 7: '옥당', 10: '사명' };
+const CHEONGNYONG = [8, 10, 0, 2, 4, 6, 8, 10, 0, 2, 4, 6]; // 자월부터 해월까지
+function weddingDays2027() {
+  const list = [];
+  for (let t = utc(2027, 1, 1); t < utc(2028, 1, 1); t += DAY) {
+    const x = ymd(t);
+    if (x.w % 6) continue;
+    const s = E.compute({ year: x.y, month: x.m, day: x.d, hour: 12, minute: 0, gender: 'm', correction: false });
+    const mb = s.pillars[2].branch, day = s.pillars[1];
+    const god = HWANGDO[(day.branch - CHEONGNYONG[mb] + 12) % 12];
+    const gun = (day.branch - mb + 12) % 12; // 건제 12신: 6 = 파, 11 = 폐
+    const l = s.lunar;
+    if (!god || gun === 6 || gun === 11 || [5, 14, 23].includes(l.day)) continue;
+    list.push({ t, m: x.m, day, god, lunar: l, sonless: [9, 0].includes(l.day % 10), bad: (day.branch + 6) % 12 });
+  }
+  return list;
+}
+const wedRow = (from, to) => () => [row('날짜', '음력', '일진', '황도', '피할 띠·일지'), ...weddingDays2027().filter((d) => d.m >= from && d.m <= to)
+  .map((d) => row('**' + md(d.t) + '**' + (d.sonless ? ' ★' : ''), d.lunar.month + '.' + d.lunar.day, E.pillarName(d.day), d.god, E.ANIMALS[d.bad] + '띠, 일지 ' + E.BRANCHES[d.bad]))];
+Object.assign(AUTO, {
+  wed2027a: wedRow(1, 3), wed2027b: wedRow(4, 6), wed2027c: wedRow(7, 9), wed2027d: wedRow(10, 12),
+  wedexample: () => {
+    const NO = { 3: '신랑의 띠(닭)와 충', 2: '신랑의 일지(신)와 충', 5: '신부의 띠(돼지)와 충', 10: '신부의 일지(진)와 충' };
+    return [row('날짜', '일진', '판단'), ...weddingDays2027().filter((d) => d.m >= 9 && d.m <= 11)
+      .map((d) => row(md(d.t) + (d.sonless ? ' ★' : ''), E.pillarName(d.day), NO[d.day.branch] ? '제외: ' + NO[d.day.branch] : '**가능**' + (d.lunar.month === 9 ? ' (대리월)' : '')))];
+  },
+  daeri2027: () => [row('신부의 띠', '대리월 (음력)', '2027년 양력으로'), ...[
+    ['쥐띠, 말띠', 6, 12], ['소띠, 양띠', 5, 11], ['호랑이띠, 원숭이띠', 2, 8], ['토끼띠, 닭띠', 1, 7], ['용띠, 개띠', 4, 10], ['뱀띠, 돼지띠', 3, 9],
+  ].map(([n, a, b]) => {
+    const range = (m) => {
+      const e = m === 12 ? fromLunar(2028, 1, 1) : fromLunar(2027, m + 1, 1);
+      const p = ymd(fromLunar(2027, m, 1)), q = ymd(e - DAY);
+      return p.m + '.' + p.d + ' ~ ' + (q.y > 2027 && p.y === 2027 ? '2028.' : '') + q.m + '.' + q.d;
+    };
+    return row('**' + n + '**', a + '월, ' + b + '월', range(a) + ' / ' + range(b));
+  })],
+  springs: () => {
+    const rows = [row('음력 해', '들어 있는 입춘', '부르는 이름')];
+    for (let y = 2023; y <= 2034; y++) {
+      const a = fromLunar(y, 1, 1), b = fromLunar(y + 1, 1, 1);
+      const got = [y, y + 1].map((k) => { const d = kst(E.termInYear(315, k)); return utc(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); }).filter((t) => t >= a && t < b);
+      const g = E.ganzhi((y - 4) % 60);
+      rows.push(row('**' + y + '년 ' + E.pillarName(g) + '년**', got.map((t) => { const x = ymd(t); return x.y + '.' + x.m + '.' + x.d; }).join(', ') || '없음', ['무춘년', '보통 해', '쌍춘년'][got.length]));
+    }
+    return rows;
+  },
+});
+
 function markdown(text) {
   const out = [];
   const toc = [];
