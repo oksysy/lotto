@@ -1,7 +1,7 @@
 // 사이트 만들기
 // 실행: node build.js
 // 사이트 소개, 개인정보처리방침, 문의 페이지와 사주 공부 글(guide), sitemap.xml, robots.txt 를 만들어요.
-// (회차별 당첨번호 페이지는 2026-12-23에 없앴어요. 옛 주소는 _redirects 가 /lotto/ 로 보내요.)
+// (회차별 당첨번호 페이지는 2026-12-23에 없앴어요. 옛 주소는 functions/_middleware.js 가 410 으로 답해요.)
 
 const fs = require('fs');
 const path = require('path');

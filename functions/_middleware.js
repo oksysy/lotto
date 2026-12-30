@@ -14,5 +14,10 @@ export async function onRequest(context) {
     }
     return Response.redirect(`https://${DOMAIN}${path}${url.search}`, 301);
   }
+  // 없앤 로또 회차 페이지는 410(완전히 삭제됨)으로 답해서 검색 결과에서 빠지게 해요. 화면은 404.html 이에요.
+  if (/^\/round(\/|$)/.test(url.pathname)) {
+    const page = await context.next();
+    return new Response(page.body, { status: 410, headers: page.headers });
+  }
   return context.next();
 }
