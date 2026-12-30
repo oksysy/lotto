@@ -238,4 +238,13 @@ fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`, 'utf8');
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`, 'utf8');
 
-console.log(`사이트 소개 페이지, 사주 공부 글 ${guides.length}편, sitemap.xml, robots.txt 를 만들었어요.`);
+// 네이버 서치어드바이저에 제출하는 RSS (최근 글 50편, 본문 포함)
+const xml = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]);
+const items = guides.map((p, i) => [p, i]).sort((a, b) => b[0].date.localeCompare(a[0].date) || b[1] - a[1]).slice(0, 50).map(([p]) => {
+  const url = `${SITE_URL}/guide/${p.slug}`;
+  const body = p.html.replaceAll("href=\"/", `href="${SITE_URL}/`).replaceAll("]]>", "]]&gt;");
+  return `<item><title>${xml(p.title)}</title><link>${url}</link><guid isPermaLink="true">${url}</guid><category>${xml(p.cat)}</category><pubDate>${new Date(`${p.date}T09:00:00+09:00`).toUTCString()}</pubDate><description><![CDATA[${body}]]></description></item>`;
+});
+fs.writeFileSync(path.join(ROOT, "rss.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>복도령의 사주카페</title><link>${SITE_URL}/</link><description>사주 명리 기초와 풀이, 생활 속 날짜 정보</description><language>ko</language>\n${items.join("\n")}\n</channel></rss>\n`, "utf8");
+
+console.log(`사이트 소개 페이지, 사주 공부 글 ${guides.length}편, sitemap.xml, rss.xml, robots.txt 를 만들었어요.`);
